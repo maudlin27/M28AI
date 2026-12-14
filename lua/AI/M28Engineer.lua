@@ -19526,8 +19526,8 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                 for _, iAdjWZ in tWZData[M28Map.subrefWZAdjacentWaterZones] do
                     local tAdjWZTeamData = M28Map.tPondDetails[iPond][M28Map.subrefPondWaterZones][iAdjWZ][M28Map.subrefWZTeamData][iTeam]
                     bEnemyHasLongRangeOrHover = M28Conditions.DoesWaterZoneHaveUnitsThatCounterTorpDefence(tAdjWZTeamData, iOurCombatThreat)
-                    iEnemyCombatThreat = iEnemyCombatThreat + (tAdjWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0)
-                    if bDebugMessages == true then LOG(sFunctionRef..': Considering iAdjWZ='..iAdjWZ..'; subrefbWZOnlyHoverEnemies='..tostring(tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies] or false)..'; subrefWZBestEnemyAntiNavyRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyAntiNavyRange] or 'nil')..'; subrefWZBestEnemyDFRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyDFRange] or 'nil')..'; bEnemyHasLongRangeOrHover='..tostring(bEnemyHasLongRangeOrHover)) end
+                    iEnemyCombatThreat = iEnemyCombatThreat + math.max((tAdjWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0) - tAdjWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 0)
+                    if bDebugMessages == true then LOG(sFunctionRef..': Considering iAdjWZ='..iAdjWZ..'; subrefbWZOnlyHoverEnemies='..tostring(tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies] or false)..'; subrefWZBestEnemyAntiNavyRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyAntiNavyRange] or 'nil')..'; subrefWZBestEnemyDFRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyDFRange] or 'nil')..'; bEnemyHasLongRangeOrHover='..tostring(bEnemyHasLongRangeOrHover)..'; subrefWZTThreatAllyCombatTotal='..(tAdjWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 'nil')) end
                     if bEnemyHasLongRangeOrHover then break end
                 end
             end
@@ -19559,7 +19559,7 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                         if iExistingTorpThreat < 50 then iExistingTorpThreat = 0 end --redundancy for above
                     end
                     if bDebugMessages == true then LOG(sFunctionRef..': iExistingTorpThreat='..iExistingTorpThreat..'; iEnemyCombatThreat='..iEnemyCombatThreat) end
-                    if iExistingTorpThreat <= math.min(7500, math.max(3500,  iEnemyCombatThreat * 1.5)) and (iExistingTorpThreat == 0 or iEnemyCombatThreat + (tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 0) > 0.2 * iExistingTorpThreat) then
+                    if iExistingTorpThreat <= math.min(7500, math.max(3500,  iEnemyCombatThreat * 1.5)) and (iExistingTorpThreat == 0 or (iEnemyCombatThreat + (tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 0) > 0.2 * iExistingTorpThreat and (iExistingTorpThreat < 1600 or iEnemyCombatThreat > iExistingTorpThreat or tWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] * 3 > iExistingTorpThreat or M28Team.tTeamData[iTeam][M28Team.subrefiHighestFriendlyNavalFactoryTech] >= 3 or (not(bHaveLowMass) and not(bHaveLowPower)) or (M28UnitInfo.IsUnitValid(tWZTeamData[M28Map.refoLastNavalFacAssisted]) and tWZTeamData[M28Map.refoLastNavalFacAssisted][M28Factory.refiTotalBuildCount] >= 3 and M28Conditions.GetFactoryLifetimeCount(tWZTeamData[M28Map.refoLastNavalFacAssisted], M28UnitInfo.refCategoryAntiNavy - categories.TECH1)) >= 2))) then
                         --If we have a naval factory, aim to build the torp launcher near to here
                         local tTargetTorpLauncherPosition = GetStartSearchPositionForTorpLauncherOrNilForDefault(tWZTeamData, tWZData, iWaterZone, iPond)
                         if bDebugMessages == true then LOG(sFunctionRef..': Will build torp launcher, iMinTechWanted='..iMinTechWanted) end
@@ -19571,6 +19571,7 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                     end
                 end
             end
+            bDebugMessages = false
         end
     end
 
