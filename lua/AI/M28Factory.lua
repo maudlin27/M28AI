@@ -1311,7 +1311,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
         bCanPathToEnemyWithLand = true
     end
 
-    if iPlateau == 323 and iFactoryTechLevel >= 2 then bDebugMessages = true end
+
 
     local iEngisInZone
     function GetEngiCountInZone()
