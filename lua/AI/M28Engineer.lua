@@ -19571,7 +19571,6 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                     end
                 end
             end
-            bDebugMessages = false
         end
     end
 
