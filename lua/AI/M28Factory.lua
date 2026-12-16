@@ -2621,13 +2621,13 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
         end
 
 
-            --More enineers if we have quite a lot of mass, active HQ upgrade (or lots of land facs and low LC), and no factories building engineers (e.g. want to cover scenario where have lots of t2 land facs and too few engineers to assist an HQ upgrade)
+        --More enineers if we have quite a lot of mass, active HQ upgrade (or lots of land facs and low LC), and no factories building engineers (e.g. want to cover scenario where have lots of t2 land facs and too few engineers to assist an HQ upgrade)
         iCurrentConditionToTry = iCurrentConditionToTry + 1
         if bDebugMessages == true then LOG(sFunctionRef..': Any tech engi builder if not low mass and not building many engis, bHaveLowMass='..tostring(bHaveLowMass)..'; iLandFactoriesInLZ='..iLandFactoriesInLZ..'; subrefLZbCoreBase='..tostring(tLZTeamData[M28Map.subrefLZbCoreBase] or false)..'; refiModDistancePercent='..tLZTeamData[M28Map.refiModDistancePercent]..'; refiTotalBuildCount='..oFactory[refiTotalBuildCount]..'; is subreftoActiveUpgrades empty='..tostring(M28Utilities.IsTableEmpty(tLZTeamData[M28Map.subreftoActiveUpgrades]))) end
         if (not(bHaveLowMass) and iLandFactoriesInLZ >= 2 and (tLZTeamData[M28Map.subrefLZbCoreBase] or (tLZTeamData[M28Map.refiModDistancePercent] < 0.1 and iLandFactoriesInLZ >= 5)) and oFactory[refiTotalBuildCount] >= 5 and (iFactoryTechLevel < 3 or oFactory[refiTotalBuildCount] >= 15) and M28Utilities.IsTableEmpty(tLZTeamData[M28Map.subreftoActiveUpgrades]) == false and M28Utilities.IsTableEmpty(EntityCategoryFilterDown(M28UnitInfo.refCategoryLandHQ, tLZTeamData[M28Map.subreftoActiveUpgrades])) == false and (iFactoryTechLevel >= 2 or aiBrain[M28Economy.refiOurHighestLandFactoryTech] <= 2))
                 or (iLandFactoriesInLZ >= 2 and tLZTeamData[M28Map.subrefLZbCoreBase] and iFactoryTechLevel > 1 and iFactoryTechLevel == aiBrain[M28Economy.refiOurHighestLandFactoryTech] and oFactory[refiTotalBuildCount] < 15 and M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryEngineer * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel)) <= 10)
-        --Also get if t3 mex but lack mass storage
-        or (iLandFactoriesInLZ >= 2 and tLZTeamData[M28Map.subrefMexCountByTech][3] > 0 and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZOrWZMassStorageLocationsAvailable]) == false and not(M28Team.tTeamData[iTeam][M28Team.subrefbTeamIsStallingEnergy]))
+                --Also get if t3 mex but lack mass storage
+                or (iLandFactoriesInLZ >= 2 and tLZTeamData[M28Map.subrefMexCountByTech][3] > 0 and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZOrWZMassStorageLocationsAvailable]) == false and not(M28Team.tTeamData[iTeam][M28Team.subrefbTeamIsStallingEnergy]))
         then
             local iCurT1T2BPWanted = tLZTeamData[M28Map.subrefTBuildPowerByTechWanted][1]
             if iFactoryTechLevel > 1 then iCurT1T2BPWanted = iCurT1T2BPWanted + tLZTeamData[M28Map.subrefTBuildPowerByTechWanted][2] end
@@ -3826,11 +3826,12 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
                 end
             end
 
-            --Maintain basic level of unit threat ratios
+            --Maintain basic level of unit threat ratios if on same island as friendly or enemy base
             --DF tanks of the cur tech level or higher - get more if we have fewer of these than we have engineers of this tech level and we have less DF threat than the enemy overall
             iCurrentConditionToTry = iCurrentConditionToTry + 1
             if bDebugMessages == true then LOG(sFunctionRef..': Maintaining basic threat ratios - bCanPathToEnemyWithLand='..tostring(bCanPathToEnemyWithLand)..'; bSaveMassDueToEnemyFirebaseOrOurExperimental='..tostring(bSaveMassDueToEnemyFirebaseOrOurExperimental)..'; iFactoryTechLevel='..iFactoryTechLevel..'; If have fewer than 9 DF units and fewer than no. of engineers then will build more, cur DF units of this tech level='..aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryMobileLand * categories.DIRECTFIRE * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel))) end
-            if bCanPathToEnemyWithLand and not (bSaveMassDueToEnemyFirebaseOrOurExperimental) and iFactoryTechLevel >= 2 then
+            local bSameIslandAsFriendlyOrEnemyBase = tLZData[M28Map.subrefLZIslandRef] == NavUtils.GetLabel(M28Map.refPathingTypeLand, tLZTeamData[M28Map.reftClosestFriendlyBase]) or tLZData[M28Map.subrefLZIslandRef] == NavUtils.GetLabel(M28Map.refPathingTypeLand, tLZTeamData[M28Map.reftClosestEnemyBase])
+            if bSameIslandAsFriendlyOrEnemyBase and bCanPathToEnemyWithLand and not (bSaveMassDueToEnemyFirebaseOrOurExperimental) and iFactoryTechLevel >= 2 then
                 --First consider ratio of combat vs engineers
                 local iIndirectFireOfThisTech = aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryIndirect * categories.MOBILE * categories.LAND * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel))
                 if math.min(9, aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryEngineer * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel))) > aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryMobileLand * categories.DIRECTFIRE * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel)) then
@@ -3872,7 +3873,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
             end
             local bHaveTooMuchIndirectVsDirect = false
             local iUnderConstructionIndirect = M28Conditions.GetNumberOfUnitsMeetingCategoryUnderConstructionInLandOrWaterZone(tLZTeamData, M28UnitInfo.refCategoryIndirect, false, true) * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount]
-            if not (bSaveMassDueToEnemyFirebaseOrOurExperimental) then
+            if bSameIslandAsFriendlyOrEnemyBase and not (bSaveMassDueToEnemyFirebaseOrOurExperimental) then
                 local iIndirectRatioWanted = 0 --for every iIndirectRatioWanted of DF threat, we want 1 IF threat
                 if iFactoryTechLevel == 1 then
                     if M28Team.tTeamData[iTeam][M28Team.refbFocusOnT1Spam] and oFactory[refiTotalBuildCount] < 15 then
@@ -3934,7 +3935,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
             end
 
             iCurrentConditionToTry = iCurrentConditionToTry + 1
-            if bCanPathToEnemyWithLand and not (bHaveLowMass) and not (bDontConsiderBuildingMAA) then
+            if bSameIslandAsFriendlyOrEnemyBase and bCanPathToEnemyWithLand and not (bHaveLowMass) and not (bDontConsiderBuildingMAA) then
                 --Maintain MAA ratio vs overall combat threat - Only get MAA if we either have T2 land, or 50 gross mass, or enemy has air; max of 2 at a time
                 if bDebugMessages == true then
                     LOG(sFunctionRef .. ': Checking MAA ratio overall, M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass]=' .. M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] .. '; M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat]=' .. M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] .. '; M28Team.tAirSubteamData[iAirSubteam][M28Team.refbFarBehindOnAir]=' .. tostring(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbFarBehindOnAir]) .. '; M28Team.tTeamData[iTeam][M28Team.subrefiAlliedMAAThreat]=' .. M28Team.tTeamData[iTeam][M28Team.subrefiAlliedMAAThreat])
@@ -3967,7 +3968,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
 
             --Be building engineers in 1/4 of land facs if we have a shortfall for this land zone
             iCurrentConditionToTry = iCurrentConditionToTry + 1
-            if iLandFactoriesInLZ > 1 and (M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] > 0.01 or M28Team.tTeamData[iTeam][M28Team.refbDefendAgainstArti]) and tLZTeamData[M28Map.subrefTbWantBP] then
+            if bSameIslandAsFriendlyOrEnemyBase and iLandFactoriesInLZ > 1 and (M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] > 0.01 or M28Team.tTeamData[iTeam][M28Team.refbDefendAgainstArti]) and tLZTeamData[M28Map.subrefTbWantBP] then
                 local iEngisUnderConstruction = M28Conditions.GetNumberOfUnitsMeetingCategoryUnderConstructionInLandOrWaterZone(tLZTeamData, M28UnitInfo.refCategoryEngineer)
                 if iEngisUnderConstruction < iLandFactoriesInLZ * 0.25 and (not(M28Utilities.bLoudModActive or M28Utilities.bQuietModActive) or iEngisUnderConstruction < iLandFactoriesInLZ * 0.2) then
                     if ConsiderBuildingCategory(M28UnitInfo.refCategoryEngineer) then
@@ -7622,8 +7623,8 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
 
         if M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryDestroyer) == 0 then
             local iCruiserLC = M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryCruiserCarrier)
-            if bDebugMessages == true then LOG(sFunctionRef..': High priority first destroyer unless want first cruiser more, iCruiserLC='..iCruiserLC) end
-            if (iCruiserLC == 0 and GetGameTimeSeconds() - (M28Team.tTeamData[iTeam][M28Team.refiTimeLastHadBombardmentModeByPond] or 0) <= 10) or (M28Team.tTeamData[iTeam][M28Team.refiEnemyTorpBombersThreat] / 1500 >= iCruiserLC and not(M28Conditions.TeamHasAirControl(iTeam)) and aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryFrigate) <= 10 and aiBrain:GetCurrentUnits(M28UnitInfo.refCategorySubmarine) >= 10) then
+            if bDebugMessages == true then LOG(sFunctionRef..': High priority first destroyer unless want first cruiser more, iCruiserLC='..iCruiserLC..'; Time since last bombardment mode='..GetGameTimeSeconds() - (M28Team.tTeamData[iTeam][M28Team.refiTimeLastHadBombardmentModeByPond] or 0)..'; refiEnemyTorpBombersThreat='..(M28Team.tTeamData[iTeam][M28Team.refiEnemyTorpBombersThreat] or 'nil')..'; Cur frigate count='..aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryFrigate)..'; Destroyer LC='..M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryDestroyer)..'; subrefiHighestEnemyNavyTech='..M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyNavyTech]) end
+            if (iCruiserLC == 0 and M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyNavyTech] == 0 and GetGameTimeSeconds() - (M28Team.tTeamData[iTeam][M28Team.refiTimeLastHadBombardmentModeByPond] or 0) <= 10) or (M28Team.tTeamData[iTeam][M28Team.refiEnemyTorpBombersThreat] / 1500 >= iCruiserLC and not(M28Conditions.TeamHasAirControl(iTeam)) and aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryFrigate) <= 10 and aiBrain:GetCurrentUnits(M28UnitInfo.refCategorySubmarine) >= 10) then
                 if ConsiderBuildingCategory(M28UnitInfo.refCategoryCruiserCarrier) then return sBPIDToBuild end
             end
             if ConsiderBuildingCategory(M28UnitInfo.refCategoryDestroyer) then return sBPIDToBuild end
@@ -7800,6 +7801,8 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
         local iOurCumulativeCombatThreat = tWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal]
         local iEnemyCumulativeAntiNavyThreat = (tWZTeamData[M28Map.subrefWZThreatEnemyAntiNavy] or 0)
         local iEnemyCumulativeCombatThreat = (tWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0)
+        local iOurCumulativeAntiNavyThreat = 0
+        local iEnemyCumulativeSubmersibleThreat = 0
         local bHaveWantedAA = false
         local bDontCheckPlayableArea = not(M28Map.bIsCampaignMap)
         local iAntiNavyCategoryToGet
@@ -7844,9 +7847,13 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
                 iOurCumulativeCombatThreat = iOurCumulativeCombatThreat + tOtherWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal]
                 iEnemyCumulativeAntiNavyThreat = iEnemyCumulativeAntiNavyThreat + (tOtherWZTeamData[M28Map.subrefWZThreatEnemyAntiNavy] or 0)
                 iEnemyCumulativeCombatThreat = iEnemyCumulativeCombatThreat + (tOtherWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0)
+                if (tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy] or 0) > 0 then
+                    iOurCumulativeAntiNavyThreat = iOurCumulativeAntiNavyThreat + tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy] - (tOtherWZTeamData[M28Map.subrefWZTThreatAllyLauncherDefenceTotal] or 0)
+                end
+                iEnemyCumulativeSubmersibleThreat = iEnemyCumulativeSubmersibleThreat + (tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 0)
                 if not(bEncounteredEnemyAirThreat) and ((tOtherWZTeamData[M28Map.refiEnemyAirAAThreat] or 0) > 0 or (tOtherWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) > 0) then bEncounteredEnemyAirThreat = true end
                 if bDebugMessages == true then
-                    LOG(sFunctionRef .. ': Considering iOtherWZ=' .. (iOtherWZ or 'nil') .. '; Dist of other WZ='..tSubtable[M28Map.subrefWZAWZDistance]..'; Mod dist%='..(tOtherWZTeamData[M28Map.refiModDistancePercent] or 'nil')..'; tOtherWZTeamData[M28Map.subrefbWZWantsSupport]=' .. tostring(tOtherWZTeamData[M28Map.subrefbWZWantsSupport] or false) .. '; tOtherWZTeamData[M28Map.subrefWZThreatEnemyVsSurface]=' .. (tOtherWZTeamData[M28Map.subrefWZThreatEnemyVsSurface] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal]=' .. (tOtherWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefWZMAAThreatWanted]=' .. (tOtherWZTeamData[M28Map.subrefWZMAAThreatWanted] or 'nil') .. '; tOtherWZTeamData[M28Map.refbWZWantsMobileShield]=' .. tostring(tOtherWZTeamData[M28Map.refbWZWantsMobileShield] or false) .. '; tOtherWZTeamData[M28Map.refbWZWantsMobileStealth]=' .. tostring(tOtherWZTeamData[M28Map.refbWZWantsMobileStealth] or false) .. '; tOtherWZTeamData[M28Map.refbWantLandScout]=' .. tostring(tOtherWZTeamData[M28Map.refbWantLandScout] or false) .. '; bUseFrigatesAsScouts=' .. tostring(bUseFrigatesAsScouts or false) .. '; tOtherWZTeamData[M28Map.refiEnemyAirToGroundThreat]=' .. (tOtherWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA]=' .. (tOtherWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA] or 'nil') .. '; iOurCumulativeAAThreat=' .. iOurCumulativeAAThreat .. '; iOurCumulativeCombatThreat=' .. iOurCumulativeCombatThreat..'; tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible]='..tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible]..'; tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy]='..tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy]..'; Is table of enenmy units empty='..tostring(M28Utilities.IsTableEmpty(tOtherWZTeamData[M28Map.subrefTEnemyUnits]))..'; iMinAARatioWanted='..iMinAARatioWanted..'; refiTimeLastRunFromEnemyAir='..(GetGameTimeSeconds() - (tOtherWZTeamData[M28Map.refiTimeLastRunFromEnemyAir] or 0))..'; bHaveWantedAA based on zones laready considered='..tostring(bHaveWantedAA))
+                    LOG(sFunctionRef .. ': Considering iOtherWZ=' .. (iOtherWZ or 'nil') .. '; Dist of other WZ='..tSubtable[M28Map.subrefWZAWZDistance]..'; Mod dist%='..(tOtherWZTeamData[M28Map.refiModDistancePercent] or 'nil')..'; tOtherWZTeamData[M28Map.subrefbWZWantsSupport]=' .. tostring(tOtherWZTeamData[M28Map.subrefbWZWantsSupport] or false) .. '; tOtherWZTeamData[M28Map.subrefWZThreatEnemyVsSurface]=' .. (tOtherWZTeamData[M28Map.subrefWZThreatEnemyVsSurface] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal]=' .. (tOtherWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefWZMAAThreatWanted]=' .. (tOtherWZTeamData[M28Map.subrefWZMAAThreatWanted] or 'nil') .. '; tOtherWZTeamData[M28Map.refbWZWantsMobileShield]=' .. tostring(tOtherWZTeamData[M28Map.refbWZWantsMobileShield] or false) .. '; tOtherWZTeamData[M28Map.refbWZWantsMobileStealth]=' .. tostring(tOtherWZTeamData[M28Map.refbWZWantsMobileStealth] or false) .. '; tOtherWZTeamData[M28Map.refbWantLandScout]=' .. tostring(tOtherWZTeamData[M28Map.refbWantLandScout] or false) .. '; bUseFrigatesAsScouts=' .. tostring(bUseFrigatesAsScouts or false) .. '; tOtherWZTeamData[M28Map.refiEnemyAirToGroundThreat]=' .. (tOtherWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 'nil') .. '; tOtherWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA]=' .. (tOtherWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA] or 'nil') .. '; iOurCumulativeAAThreat=' .. iOurCumulativeAAThreat .. '; iOurCumulativeCombatThreat=' .. iOurCumulativeCombatThreat..'; tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible]='..tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible]..'; tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy]='..tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy]..'; Is table of enenmy units empty='..tostring(M28Utilities.IsTableEmpty(tOtherWZTeamData[M28Map.subrefTEnemyUnits]))..'; iMinAARatioWanted='..iMinAARatioWanted..'; refiTimeLastRunFromEnemyAir='..(GetGameTimeSeconds() - (tOtherWZTeamData[M28Map.refiTimeLastRunFromEnemyAir] or 0))..'; bHaveWantedAA based on zones laready considered='..tostring(bHaveWantedAA)..'; iOurCumulativeAntiNavyThreat='..iOurCumulativeAntiNavyThreat..'; iEnemyCumulativeSubmersibleThreat='..iEnemyCumulativeSubmersibleThreat)
                 end
 
                 --AA ratio basic value (note we also have a similar AA type test later on, this one is on global values though
@@ -7861,7 +7868,7 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
                 end
 
                 if tOtherWZTeamData[M28Map.subrefbWZWantsSupport] then
-                    if tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible] > tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy] * 0.75 then
+                    if tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible] > tOtherWZTeamData[M28Map.subrefWZThreatAlliedAntiNavy] * 0.75 and (iOurCumulativeAntiNavyThreat < 2 * iEnemyCumulativeSubmersibleThreat or (iFactoryTechLevel > 1 and tOtherWZTeamData[M28Map.subrefWZThreatEnemySubmersible] > 2000 and iOurCumulativeAntiNavyThreat < 3 * iEnemyCumulativeSubmersibleThreat)) then
                         if bDebugMessages == true then LOG(sFunctionRef .. ': Will try and get antinavy') end
                         if ConsiderBuildingCategory(iAntiNavyCategoryToGet) then
                             return sBPIDToBuild

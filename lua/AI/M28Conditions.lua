@@ -3855,6 +3855,31 @@ function HaveActiveGameEnderTemplateLogic(tLZOrWZTeamData, bOptionalOnlyTrueIfNe
     return false
 end
 
+function GetNumberOfAvailableGameEnderArtiBuildLocations(iTeam, iOptionalReturnTrueIfAtLeastThisValue)
+    local iAvailableLocations = 0
+    if M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.tPotentiallyActiveGETemplates]) == false then
+        for iEntry, tSubtable in M28Team.tTeamData[iTeam][M28Team.tPotentiallyActiveGETemplates] do
+            if not(tSubtable[M28Map.subrefGEbDontNeedEngineers]) and not(tSubtable[M28Map.subrefbFailedToGetArtiLocation]) and M28Utilities.IsTableEmpty(tSubtable[M28Map.subrefGEEngineers]) == false then
+                --Check we want to consider this
+                local iExistingArti = 0
+                if M28Utilities.IsTableEmpty(tSubtable[M28Map.subrefGEArtiUnits]) == false then
+                    iExistingArti = table.getn(tSubtable[M28Map.subrefGEArtiUnits])
+                end
+                local iArtiLocations = table.getn(tSubtable[M28Map.subrefGEArtiLocations])
+                if iExistingArti < iArtiLocations then
+                    iAvailableLocations = iAvailableLocations + iArtiLocations - iExistingArti
+                    if iOptionalReturnTrueIfAtLeastThisValue and iAvailableLocations >= iOptionalReturnTrueIfAtLeastThisValue then
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    if iOptionalReturnTrueIfAtLeastThisValue then return iAvailableLocations >= iOptionalReturnTrueIfAtLeastThisValue
+    else return iAvailableLocations
+    end
+end
+
 function WillBlockTemplateLocation(tLZTeamData, iCurSegmentX, iCurSegmentZ, iBuildingAdjustedRadius)
     if M28Utilities.IsTableEmpty(tLZTeamData[M28Map.reftActiveGameEnderTemplates]) == false then
         local tBasePosition = M28Map.GetPositionFromPathingSegments(iCurSegmentX, iCurSegmentZ)

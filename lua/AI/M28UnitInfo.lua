@@ -274,7 +274,7 @@ refCategoryQuantumOptics = categories.INTELLIGENCE * categories.OPTICS * categor
 
 refCategoryUpgraded = refCategoryT2Radar + refCategoryT3Radar + refCategoryT2Sonar + refCategoryT3Sonar + refCategoryFactory * categories.TECH2 + refCategoryFactory * categories.TECH3 + refCategoryFixedShield * categories.TECH3 + refCategoryT2Mex + refCategoryT3Mex
 
-refCategoryAntiNavy = categories.ANTINAVY
+refCategoryAntiNavy = categories.ANTINAVY - categories.xes0307 --dont want UEF battlecruiser as an anti-navy unit
 
 --Land units
 refCategoryScathis = categories.CYBRAN * categories.ARTILLERY * categories.EXPERIMENTAL

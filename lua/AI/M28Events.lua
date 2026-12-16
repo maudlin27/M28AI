@@ -2809,6 +2809,11 @@ function OnConstructed(oEngineer, oJustBuilt)
                         elseif EntityCategoryContains(M28UnitInfo.refCategoryEnergyStorage, oJustBuilt.UnitId) then
                             M28Team.TeamEconomyRefresh(iTeam)
                             M28Team.ConsiderGiftingStorageToTeammate(oJustBuilt)
+                            --Act as though just built power to avoid low energy flags if we have decent net energy
+                            if M28UnitInfo.IsUnitValid(oJustBuilt) and not(M28Team.tTeamData[iTeam][M28Team.refbJustBuiltLotsOfPower]) and M28UnitInfo.GetUnitLifetimeCount(oJustBuilt) <= 2 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetEnergy] >= 10 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossEnergy] >= 20 * M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] and M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryEnergyStorage) <= 3 then
+                                M28Team.tTeamData[iTeam][M28Team.refbJustBuiltLotsOfPower] = true
+                                M28Utilities.DelayChangeVariable(M28Team.tTeamData[iTeam], M28Team.refbJustBuiltLotsOfPower, false, 6)
+                            end
                         elseif EntityCategoryContains(M28UnitInfo.refCategoryLandFactory, oJustBuilt.UnitId) then
                             --Clear the desire to build land facs by mexes - i.e. only want hte first one to be built as such (exception - LOUD if cant build mass storage)
                             if M28Building.iLowestMassStorageTechAvailable <= 2 then

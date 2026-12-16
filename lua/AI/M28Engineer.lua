@@ -12232,18 +12232,30 @@ function AssignBuildExperimentalOrT3NavyAction(fnHaveActionToAssign, iPlateau, i
             end
         end
     end
-    --Abort if we have multiple experimentals under construction or 1 very expensive experimental
+    --Abort if we have multiple experimentals under construction or 1 very expensive experimental, or we have a GE template in a different zone with available slots
     if (iBuildPowerWanted or 5) > 0 then
         local bHaveExperimentalForThisLandZone, iOtherLandZonesWithExperimental, iMassToComplete = GetExperimentalsBeingBuiltInThisAndOtherLandZones(iTeam, iPlateau, iLandOrWaterZone, true, 500, M28UnitInfo.refCategoryExperimentalLevel, nil, nil, nil)
-        if bDebugMessages == true then LOG(sFunctionRef..': Deciding if should overwrite decision to build another experimental, bHaveExperimentalForThisLandZone='..tostring(bHaveExperimentalForThisLandZone)..'; iOtherLandZonesWithExperimental='..iOtherLandZonesWithExperimental..'; iMassToComplete='..iMassToComplete..'; subrefiTeamAverageMassPercentStored='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored]..'; subrefiTeamMassStored='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored]..'; M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass]='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass]..'; Time since last E stall='..(GetGameTimeSeconds() - (M28Team.tTeamData[iTeam][M28Team.refiTimeOfLastEnergyStall] or 0))..'; Base condition='..tostring(not(bHaveExperimentalForThisLandZone) and iOtherLandZonesWithExperimental > 0 and iMassToComplete >= 20000 and (M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] < 0 or iMassToComplete >= 40000))..'; mass based condition Pt1='..tostring((iOtherLandZonesWithExperimental > 0.1 + M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] * 3 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored] < 2 * iMassToComplete))..'; Pt2='..tostring((iOtherLandZonesWithExperimental > 1 or (iMassToComplete >= 100000 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] <= 20)))) end
+        if bDebugMessages == true then LOG(sFunctionRef..': Deciding if should overwrite decision to build another experimental, bHaveExperimentalForThisLandZone='..tostring(bHaveExperimentalForThisLandZone)..'; iOtherLandZonesWithExperimental='..iOtherLandZonesWithExperimental..'; iMassToComplete='..iMassToComplete..'; subrefiTeamAverageMassPercentStored='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored]..'; subrefiTeamMassStored='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored]..'; M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass]='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass]..'; Time since last E stall='..(GetGameTimeSeconds() - (M28Team.tTeamData[iTeam][M28Team.refiTimeOfLastEnergyStall] or 0))..'; Base condition='..tostring(not(bHaveExperimentalForThisLandZone) and iOtherLandZonesWithExperimental > 0 and iMassToComplete >= 20000 and (M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] < 0 or iMassToComplete >= 40000))..'; mass based condition Pt1='..tostring((iOtherLandZonesWithExperimental > 0.1 + M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] * 3 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored] < 2 * iMassToComplete))..'; Pt2='..tostring((iOtherLandZonesWithExperimental > 1 or (iMassToComplete >= 100000 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] <= 20)))..'; subrefiTeamAverageMassPercentStored='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored]) end
         if not(bHaveExperimentalForThisLandZone) and iOtherLandZonesWithExperimental > 0 and iMassToComplete >= 20000 and (M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] < 0 or iMassToComplete >= 40000) and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] < 900 and
                 ((M28Team.tTeamData[iTeam][M28Team.refiTimeOfLastEnergyStall] and GetGameTimeSeconds() - M28Team.tTeamData[iTeam][M28Team.refiTimeOfLastEnergyStall] <= 20) or
                         (iOtherLandZonesWithExperimental > 0.1 + M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] * 3 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored] < 2 * iMassToComplete and (iOtherLandZonesWithExperimental > 1 or (iMassToComplete >= 100000 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamNetMass] <= 20)))) then
             if bDebugMessages == true then LOG(sFunctionRef..': Will delay getting experimental due to having significant mass to complete other experimentals, iActionToAssign='..iActionToAssign..'; iLandOrWaterZone='..iLandOrWaterZone) end
             iBuildPowerWanted = 0
         end
+        if iBuildPowerWanted > 0 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] <= 0.95 and iPlateau > 0 then
+            local iMinTemplates = 1
+            if M28Team.tTeamData[iTeam][M28Team.subrefiTeamMassStored] >= 100000 then iMinTemplates = 2 end
+            if bDebugMessages == true then LOG(sFunctionRef..': iMinTemplates='..iMinTemplates..'; GetNumberOfAvailableGameEnderArtiBuildLocations='..M28Conditions.GetNumberOfAvailableGameEnderArtiBuildLocations(iTeam, nil)) end
+            if M28Conditions.GetNumberOfAvailableGameEnderArtiBuildLocations(iTeam, iMinTemplates) then
+                --Check we dont have an active GE template in this zone itself; otherwise want to check for this zone if we want to help the GE template or build a separate experimental
+                if not(M28Conditions.HaveActiveGameEnderTemplateLogic(tLZOrWZTeamData)) then
+                    --Save mass for GE template
+                    if bDebugMessages == true then LOG(sFunctionRef..': Wont try and build anything here so the existing GE template  can build') end
+                    iBuildPowerWanted = 0
+                end
+            end
+        end
     end
-
     if (iBuildPowerWanted or 5) > 0 then
         --if we have upgrading t2 factory in zone and havnet built any exps yet then assist this instead
         local bAssistingUpgradingFactory = false
@@ -19514,8 +19526,8 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                 for _, iAdjWZ in tWZData[M28Map.subrefWZAdjacentWaterZones] do
                     local tAdjWZTeamData = M28Map.tPondDetails[iPond][M28Map.subrefPondWaterZones][iAdjWZ][M28Map.subrefWZTeamData][iTeam]
                     bEnemyHasLongRangeOrHover = M28Conditions.DoesWaterZoneHaveUnitsThatCounterTorpDefence(tAdjWZTeamData, iOurCombatThreat)
-                    iEnemyCombatThreat = iEnemyCombatThreat + (tAdjWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0)
-                    if bDebugMessages == true then LOG(sFunctionRef..': Considering iAdjWZ='..iAdjWZ..'; subrefbWZOnlyHoverEnemies='..tostring(tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies] or false)..'; subrefWZBestEnemyAntiNavyRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyAntiNavyRange] or 'nil')..'; subrefWZBestEnemyDFRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyDFRange] or 'nil')..'; bEnemyHasLongRangeOrHover='..tostring(bEnemyHasLongRangeOrHover)) end
+                    iEnemyCombatThreat = iEnemyCombatThreat + math.max((tAdjWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] or 0) - tAdjWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 0)
+                    if bDebugMessages == true then LOG(sFunctionRef..': Considering iAdjWZ='..iAdjWZ..'; subrefbWZOnlyHoverEnemies='..tostring(tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies] or false)..'; subrefWZBestEnemyAntiNavyRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyAntiNavyRange] or 'nil')..'; subrefWZBestEnemyDFRange='..(tAdjWZTeamData[M28Map.subrefWZBestEnemyDFRange] or 'nil')..'; bEnemyHasLongRangeOrHover='..tostring(bEnemyHasLongRangeOrHover)..'; subrefWZTThreatAllyCombatTotal='..(tAdjWZTeamData[M28Map.subrefWZTThreatAllyCombatTotal] or 'nil')) end
                     if bEnemyHasLongRangeOrHover then break end
                 end
             end
@@ -19547,7 +19559,7 @@ function ConsiderWaterZoneEngineerAssignment(tWZTeamData, iTeam, iPond, iWaterZo
                         if iExistingTorpThreat < 50 then iExistingTorpThreat = 0 end --redundancy for above
                     end
                     if bDebugMessages == true then LOG(sFunctionRef..': iExistingTorpThreat='..iExistingTorpThreat..'; iEnemyCombatThreat='..iEnemyCombatThreat) end
-                    if iExistingTorpThreat <= math.min(7500, math.max(3500,  iEnemyCombatThreat * 1.5)) and (iExistingTorpThreat == 0 or iEnemyCombatThreat + (tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 0) > 0.2 * iExistingTorpThreat) then
+                    if iExistingTorpThreat <= math.min(7500, math.max(3500,  iEnemyCombatThreat * 1.5)) and (iExistingTorpThreat == 0 or (iEnemyCombatThreat + (tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 0) > 0.2 * iExistingTorpThreat and (iExistingTorpThreat < 1600 or iEnemyCombatThreat > iExistingTorpThreat or tWZTeamData[M28Map.subrefTThreatEnemyCombatTotal] * 3 > iExistingTorpThreat or M28Team.tTeamData[iTeam][M28Team.subrefiHighestFriendlyNavalFactoryTech] >= 3 or (not(bHaveLowMass) and not(bHaveLowPower)) or (M28UnitInfo.IsUnitValid(tWZTeamData[M28Map.refoLastNavalFacAssisted]) and tWZTeamData[M28Map.refoLastNavalFacAssisted][M28Factory.refiTotalBuildCount] >= 3 and M28Conditions.GetFactoryLifetimeCount(tWZTeamData[M28Map.refoLastNavalFacAssisted], M28UnitInfo.refCategoryAntiNavy - categories.TECH1)) >= 2))) then
                         --If we have a naval factory, aim to build the torp launcher near to here
                         local tTargetTorpLauncherPosition = GetStartSearchPositionForTorpLauncherOrNilForDefault(tWZTeamData, tWZData, iWaterZone, iPond)
                         if bDebugMessages == true then LOG(sFunctionRef..': Will build torp launcher, iMinTechWanted='..iMinTechWanted) end
