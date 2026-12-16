@@ -5234,12 +5234,12 @@ function GetBestAOETargetForSpecifiedBuildings(aiBrain, iTeam, tLauncherPosition
     return tTarget
 end
 
-function MonitorShieldsForCycling(tTableRef, iTeam, iLandZone, iTemplateRef, tLZTeamData)
+function MonitorShieldsForCycling(tTableRef, iTeam, iPlateau, iLandZone, iTemplateRef, tLZTeamData)
     --Called from the gameender template logic
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MonitorShieldsForCycling'
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
-
+    
     if not(tTableRef[M28Map.subrefGEbActiveShieldMonitor]) and bShieldsCanDischarge then
         tTableRef[M28Map.subrefGEbActiveShieldMonitor] = true
         local oLowestHealthActiveShield, oHighestHealthActiveShield, iCompletedShieldCount, iCurHealth, iMaxHealth, iLowestHealth, iHighestHealth, iLongestRechargeTime
@@ -5374,16 +5374,16 @@ function MonitorShieldsForCycling(tTableRef, iTeam, iLandZone, iTemplateRef, tLZ
                 end
             end
             if iCompletedShieldCount == 0 then break end
-            if bDebugMessages == true then LOG(sFunctionRef..': Deciding how long to wait and whether to discharge a shield, iShieldWithHealth='..iShieldWithHealth..'; iCompletedShieldCount='..iCompletedShieldCount) end
+            if bDebugMessages == true then LOG(sFunctionRef..': Deciding how long to wait and whether to discharge a shield, iShieldWithHealth='..iShieldWithHealth..'; iCompletedShieldCount='..iCompletedShieldCount..'; refiTimeOfLastAeonT3ArtiDamageToShield='..(oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield] or 'nil')) end
             if not(oLowestHealthActiveShield) or oLowestHealthActiveShield == oHighestHealthActiveShield or iShieldWithHealth <= 1 then
                 --We only have 1 shield active, so dont want to reset it
                 iSecondsBetweenShieldCycles = 0.1 --review position next tick
                 if bDebugMessages == true then LOG(sFunctionRef..': we either have no or 1 active shield so wont discharge but will check again in 1 tick') end
             else
                 --If Aeon shell landed then the DOT effect could be beneath other shields; if we have 3+ shields active then seems unlikely, while if lowest health shield is <6k it wouldnt protect from the DOT effect either
-                if oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield] and iCompletedShieldCount <= 2 and GetGameTimeSeconds() - oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield] <= 1 and iLowestHealth >= 6000 then
+                if oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield] and iShieldWithHealth <= 2 and GetGameTimeSeconds() - oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield] <= 3.8 then
                     if bDebugMessages == true then LOG(sFunctionRef..': The lowest health shield took T3 arti fire from aeon recently, so a chance the shell DOT effect could destroy things if it occurred beneath the other shield currently active') end
-                    iSecondsBetweenShieldCycles = 0.1 --review position next tick
+                    iSecondsBetweenShieldCycles = math.max(0.1, math.min(1, GetGameTimeSeconds() - oLowestHealthActiveShield[refiTimeOfLastAeonT3ArtiDamageToShield])) --review position next tick
                     --If enemy has lots of novaxes then consider keeping up at least 2 shields instead of 1
                 elseif iCompletedShieldCount <= 2 and M28Team.tTeamData[iTeam][M28Team.refiEnemyNovaxCount] >= 3 and M28Team.tTeamData[iTeam][M28Team.refiEnemyT3ArtiCount] <= 1 and tLZTeamData[M28Map.refiTimeOfNearbyEnemyNovax] and GetGameTimeSeconds() - tLZTeamData[M28Map.refiTimeOfNearbyEnemyNovax] <= 60 then
                     if bDebugMessages == true then LOG(sFunctionRef..': Dont want to cycle 2 shields due to enemy having lots of novaxes at least one of which is nearby') end
