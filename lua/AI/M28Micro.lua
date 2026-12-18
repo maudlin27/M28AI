@@ -36,7 +36,7 @@ end
 function MoveAwayFromTargetTemporarily(oUnit, iTimeToRun, tPositionToRunFrom)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MoveAwayFromTargetTemporarily'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bMoveInStages = false --set to true later if hardly have any time to run, but in reality this functionality isn't expected to be used in most cases, left in since took a while to get it to work to a basic level, but turns out it's probably better to just move in a straight line rather than trying multiple move orders
 
@@ -152,9 +152,9 @@ function MoveAwayFromTargetTemporarily(oUnit, iTimeToRun, tPositionToRunFrom)
             --For backing up to work reliably the unit should be stationery
             if oUnit:IsUnitState('Moving') then
                 M28Orders.IssueTrackedClearCommands(oUnit)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
             local iPlateauWanted = NavUtils.GetTerrainLabel(M28Map.refPathingTypeHover, oUnit:GetPosition())
             local iCurDistToMove
@@ -164,10 +164,10 @@ function MoveAwayFromTargetTemporarily(oUnit, iTimeToRun, tPositionToRunFrom)
 
                 if bFirstCycle then
                     while M28UnitInfo.IsUnitValid(oUnit) and M28UnitInfo.GetUnitSpeed(oUnit) >= 0.75 and iTotalTimeWaited <= 9 do
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         WaitTicks(1)
                         iTotalTimeWaited = iTotalTimeWaited + 1
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                         if bDebugMessages == true then LOG(sFunctionRef..': Speed after waiting 1 tick='..M28UnitInfo.GetUnitSpeed(oUnit)..'; iTotalTimeWaited in ticks='..iTotalTimeWaited) end
                     end
                     if not(M28UnitInfo.IsUnitValid(oUnit)) then break end
@@ -212,7 +212,7 @@ function MoveAwayFromTargetTemporarily(oUnit, iTimeToRun, tPositionToRunFrom)
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code at time='..GetGameTimeSeconds()) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetBombTarget(weapon, projectile)
@@ -266,7 +266,7 @@ end
 function FriendlyGunshipsAvoidBomb(oBomber, oWeapon, projectile)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'FriendlyGunshipsAvoidBomb'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     local tBombTarget = GetBombTarget(oWeapon, projectile)
     if tBombTarget then
         local iBombSize = oWeapon:GetBlueprint().DamageRadius
@@ -324,13 +324,13 @@ function FriendlyGunshipsAvoidBomb(oBomber, oWeapon, projectile)
         if bDebugMessages == true then LOG(sFunctionRef..': tBombTarget is nil') end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DodgeBomb(oBomber, oWeapon, projectile)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'DodgeBombsFiredByUnit'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local tBombTarget = GetBombTarget(oWeapon, projectile)
     if bDebugMessages == true then LOG(sFunctionRef..': Start fo code for bomber '..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..'; is tBombTarget nil='..tostring(tBombTarget == nil)..'; Time='..GetGameTimeSeconds()) end
@@ -496,7 +496,7 @@ function DodgeBomb(oBomber, oWeapon, projectile)
     else
         if bDebugMessages == true then LOG(sFunctionRef..': tBombTarget is nil or are in LOUD') end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DelayedRemovalOfTargetToAvoid(tTargetLZTeamData, tTargetToAvoid, iDelayInSeconds)
@@ -514,7 +514,7 @@ end
 function ConsiderDodgingShot(oUnit, oWeapon)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderDodgingShot'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if not(ScenarioInfo.Options.M28DodgeMicro == 2) and not(EntityCategoryContains(M28UnitInfo.refCategoryLandScout, oUnit.UnitId)) then
         local oWeaponBP = oWeapon.Blueprint or oWeapon.bp
@@ -793,7 +793,7 @@ function ConsiderDodgingShot(oUnit, oWeapon)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DodgeShot(oTarget, oOptionalWeapon, oAttacker, iTimeToDodge)
@@ -801,7 +801,7 @@ function DodgeShot(oTarget, oOptionalWeapon, oAttacker, iTimeToDodge)
     --Gets unit to move at a slightly different angle to its current facing direction for iTimeToDodge
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'DodgeShot'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, time='..GetGameTimeSeconds()..'; oTarget='..oTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTarget)..' owned by brain '..oTarget:GetAIBrain().Nickname..'; Is unit valid='..tostring(M28UnitInfo.IsUnitValid(oTarget))..'; oAttacker='..(oAttacker.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oAttacker) or 'nil')..'; Attacker assigned LZ for oUnit team='..(oAttacker[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][oTarget:GetAIBrain().M28Team][2] or 'nil')) end
 
@@ -1019,14 +1019,14 @@ function DodgeShot(oTarget, oOptionalWeapon, oAttacker, iTimeToDodge)
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function AltDodgeShot(oTarget, oWeapon, oAttacker, iTimeToDodge)
     --Intended for units like LABs, making use of new logic to change existing move order
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'AltDodgeShot'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, time='..GetGameTimeSeconds()..'; oTarget='..oTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTarget)..'; Is unit valid='..tostring(M28UnitInfo.IsUnitValid(oTarget))) end
     local bAdjustDodgeMicroCount = false
@@ -1057,7 +1057,7 @@ function AltDodgeShot(oTarget, oWeapon, oAttacker, iTimeToDodge)
         M28Orders.IssueTrackedMove(oTarget, tTempDestination, 0.1, false, 'MiAltDod1', true)
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function EnableUnitMicroUntilManuallyTurnOff(oUnit, bLowerPriorityMicro)
@@ -1077,7 +1077,7 @@ function TrackTemporaryUnitMicro(oUnit, iSecondsActiveFor, sOptionalAdditionalTr
     --if iSecondsActiveFor is 0 then treat as infinite and dont reset the flag
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'TrackTemporaryUnitMicro'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -1094,7 +1094,7 @@ function TrackTemporaryUnitMicro(oUnit, iSecondsActiveFor, sOptionalAdditionalTr
     else
         ForkThread(ForkedResetMicroFlag, oUnit, iSecondsActiveFor - 0.01, sOptionalAdditionalTrackingVar)
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ForkedResetMicroFlag(oUnit, iTimeToWait, sOptionalAdditionalTrackingVar, bCalledFromResetChecker)
@@ -1105,7 +1105,7 @@ function ForkedResetMicroFlag(oUnit, iTimeToWait, sOptionalAdditionalTrackingVar
     if iTimeToWait > 0 then
         WaitSeconds(iTimeToWait)
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if M28UnitInfo.IsUnitValid(oUnit) then
 
         if bDebugMessages == true then LOG(sFunctionRef..': Checking if micro flag can be reset to false for unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' at time='..GetGameTimeSeconds()..'; Time to reset flag='..(oUnit[M28UnitInfo.refiGameTimeToResetMicroActive] or 'nil')..'; oUnit[M28UnitInfo.refbSpecialMicroActive] before reset='..tostring(oUnit[M28UnitInfo.refbSpecialMicroActive] or false)) end
@@ -1126,14 +1126,14 @@ function ForkedResetMicroFlag(oUnit, iTimeToWait, sOptionalAdditionalTrackingVar
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ForkedMoveInCircleOld(oUnit, iTimeToRun, bDontTreatAsMicroAction, bDontClearCommandsFirst, iCircleSizeOverride, iTickWaitOverride)
     --More intensive version of MoveAwayFromTargetTemporarily, intended e.g. for ACUs
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ForkedMoveInCircle'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local refbActiveCircleMicro = 'M28MicroActiveCircleMicro'
 
@@ -1198,21 +1198,21 @@ function ForkedMoveInCircleOld(oUnit, iTimeToRun, bDontTreatAsMicroAction, bDont
             if iLoopCount == 1 then iTempDistanceAwayToMove = iDistanceAwayToMove + iInitialDistanceAdj end
             tTempLocationToMove = M28Utilities.MoveInDirection(tUnitStartPosition, iTempAngleDirectionToMove, iTempDistanceAwayToMove, true, false, true)
             M28Orders.IssueTrackedMove(oUnit, tTempLocationToMove, 0.25, true, 'MiCirc1', true)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(iTicksBetweenOrders)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             if not(bDontTreatAsMicroAction) and not((oUnit[M28UnitInfo.refiGameTimeMicroStarted] == iStartTime and GetGameTimeSeconds() - iStartTime < iTimeToRun)) then bTimeToStop = true end
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ForkedMoveInCircle(oUnit, iTimeToRun, bDontTreatAsMicroAction, bDontClearCommandsFirst, iCircleSizeOverride, iTickWaitOverride)
     --More intensive version of MoveAwayFromTargetTemporarily, intended e.g. for ACUs
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ForkedMoveInCircle'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local refbActiveCircleMicro = 'M28MicroActiveCircleMicro'
 
@@ -1276,14 +1276,14 @@ function ForkedMoveInCircle(oUnit, iTimeToRun, bDontTreatAsMicroAction, bDontCle
 
             tTempLocationToMove = M28Utilities.MoveInDirection(oUnit:GetPosition(), M28UnitInfo.GetUnitFacingAngle(oUnit) + iAngleMaxSingleAdj, iDistanceAwayToMove, true, false, true)
             M28Orders.IssueTrackedMove(oUnit, tTempLocationToMove, 0.25, false, 'MiCirc1', true)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(iTicksBetweenOrders)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             if not(bDontTreatAsMicroAction) and not((oUnit[M28UnitInfo.refiGameTimeMicroStarted] == iStartTime and GetGameTimeSeconds() - iStartTime < iTimeToRun)) then bTimeToStop = true end
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function MoveInCircleTemporarily(oUnit, iTimeToRun, bDontTreatAsMicroAction, bDontClearCommandsFirst, iCircleSizeOverride, iTickWaitOverride)
@@ -1294,7 +1294,7 @@ function GetOverchargeTarget(tLZData, aiBrain, oUnitWithOvercharge, bOnlyConside
     --should have already confirmed overcharge action is available using CanUnitUseOvercharge
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetOverchargeTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oUnitWithOvercharge[refbOnlyOverchargeHighValueTargets]='..tostring(oUnitWithOvercharge[M28ACU.refbOnlyOverchargeHighValueTargets]  or false)..'; Brain='..oUnitWithOvercharge:GetAIBrain().Nickname) end
     local oOverchargeTarget
@@ -1539,7 +1539,7 @@ function GetOverchargeTarget(tLZData, aiBrain, oUnitWithOvercharge, bOnlyConside
             if bDebugMessages == true then LOG(sFunctionRef..': Overcharge target='..oOverchargeTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oOverchargeTarget)) end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return oOverchargeTarget
 end
 
@@ -1547,16 +1547,16 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
     --Based on hoverbomb logic - may give unexpected results if not using with T3 bombers
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'TurnAirUnitAndMoveToTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oBomber='..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..'; Does bomber fire salvo='..tostring(M28UnitInfo.DoesBomberFireSalvo(oBomber) or false)..'; GameTime='..GetGameTimeSeconds()) end
 
     --First delay microing until finished our salvo if dealing with T1-T3 bomber
     if M28UnitInfo.DoesBomberFireSalvo(oBomber) and EntityCategoryContains(M28UnitInfo.refCategoryBomber - categories.EXPERIMENTAL, oBomber.UnitId) then
         if bDebugMessages == true then LOG(sFunctionRef..': Will wait a second so bomber can finish firing') end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         WaitSeconds(1.1)
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Finished waiting for bomber '..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..'; is bomber valid='..tostring(M28UnitInfo.IsUnitValid(oBomber))) end
     end
     if M28UnitInfo.IsUnitValid(oBomber) then
@@ -1574,9 +1574,9 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
         --If bomber already has micro active then dont run this
         if bContinue and oBomber[M28UnitInfo.refbSpecialMicroActive] and not(oBomber[M28UnitInfo.refbLowerPriorityMicroActive]) and (not(oBomber[M28UnitInfo.refiGameTimeToResetMicroActive]) or GetGameTimeSeconds() < oBomber[M28UnitInfo.refiGameTimeToResetMicroActive]) then
             --Wait 1 second just in cae temporary delay
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             if oBomber[M28UnitInfo.refbSpecialMicroActive] and not(oBomber[M28UnitInfo.refbLowerPriorityMicroActive]) then
                 bContinue = false
             end
@@ -1669,9 +1669,9 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
                         elseif iCurTick >= iTicksBetweenOrders then iCurTick = 0
                         end
 
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         WaitTicks(1)
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                         if not(M28UnitInfo.IsUnitValid(oBomber)) then
                             break
                         end
@@ -1679,9 +1679,9 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
                 end
             else
                 --Wait a few ticks so definitely cant be as good as normal
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(8)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
 
             if bAdjustHoverMicroCount then aiBrain[refiCurUnitsHoverMicroing] = aiBrain[refiCurUnitsHoverMicroing] - 1 end
@@ -1691,9 +1691,9 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
                 if bDebugMessages == true then LOG(sFunctionRef..': Just cleared bomber '..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..' commands and told it to move to '..repru(tDirectionToMoveTo)..'; Dist to target='..M28Utilities.GetDistanceBetweenPositions(tDirectionToMoveTo, oBomber:GetPosition())..'; GameTime='..GetGameTimeSeconds()..'; iOptionalSecondsToMoveAtEndIfFarFromTarget='..(iOptionalSecondsToMoveAtEndIfFarFromTarget or 'nil')) end
                 if iOptionalSecondsToMoveAtEndIfFarFromTarget then
                     local iTimeToWait = math.min(iOptionalSecondsToMoveAtEndIfFarFromTarget, M28Utilities.GetDistanceBetweenPositions(oBomber:GetPosition(), tDirectionToMoveTo) / (oBomber:GetBlueprint().Physics.MaxSpeed or 10))
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitSeconds(iTimeToWait)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                 end
 
                 oBomber[M28UnitInfo.refbSpecialMicroActive] = false
@@ -1702,14 +1702,14 @@ function TurnAirUnitAndMoveToTarget(oBomber, tDirectionToMoveTo, iMaxAcceptableA
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function TurnAirUnitAndAttackTarget(oBomber, oTarget, bDontAdjustMicroFlag, bContinueAttackingUntilTargetDead, bContinueAttackUntilFiredBomb, iAcceptableAngleDifOverride)
     --Currently just used for ahwassa and T1 bomber
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'TurnAirUnitAndAttackTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oBomber='..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..'; oTarget='..oTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTarget)..'; bDontAdjustMicroFlag='..tostring(bDontAdjustMicroFlag or false)..'; bContinueAttackUntilFiredBomb='..tostring((bContinueAttackUntilFiredBomb or false))..'; GameTime='..GetGameTimeSeconds()) end
     if M28UnitInfo.IsUnitValid(oBomber) and M28UnitInfo.IsUnitValid(oTarget) then
@@ -1850,9 +1850,9 @@ function TurnAirUnitAndAttackTarget(oBomber, oTarget, bDontAdjustMicroFlag, bCon
                     elseif iCurTick >= iTicksBetweenOrders then iCurTick = 0
                     end
 
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitTicks(1)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     if not(M28UnitInfo.IsUnitValid(oBomber)) or not(M28UnitInfo.IsUnitValid(oTarget)) then
                         break
                     end
@@ -1874,14 +1874,14 @@ function TurnAirUnitAndAttackTarget(oBomber, oTarget, bDontAdjustMicroFlag, bCon
                     local iDelayForHoverBomb = 0
                     if M28UnitInfo.DoesBomberFireSalvo(oBomber) then iDelayForHoverBomb = 2 end
                     if bDebugMessages == true then LOG(sFunctionRef..': Will wait '..iDelayForHoverBomb..' seconds (or 1, if higher), does bomber fire salvo='..tostring(M28UnitInfo.DoesBomberFireSalvo(oBomber) or false)) end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitSeconds(math.max(1, iDelayForHoverBomb))
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     --If we have fired recently then wait some more
                     if iDelayForHoverBomb > 0 and oBomber[M28UnitInfo.refiLastBombFired] and GetGameTimeSeconds() - oBomber[M28UnitInfo.refiLastBombFired] < iDelayForHoverBomb then
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         WaitSeconds(iDelayForHoverBomb - (GetGameTimeSeconds() - oBomber[M28UnitInfo.refiLastBombFired]))
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     end
                     if bDebugMessages == true then LOG(sFunctionRef..': want to keep attacking target so will call this function again') end
                     if not(bDontAdjustMicroFlag) then
@@ -1901,9 +1901,9 @@ function TurnAirUnitAndAttackTarget(oBomber, oTarget, bDontAdjustMicroFlag, bCon
                                 oTarget[M28UnitInfo.refiBombMissedCount] = (oTarget[M28UnitInfo.refiBombMissedCount] or 0) + 1
                                 break
                             else
-                                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                                 WaitTicks(1)
-                                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                             end
                         else
                             break
@@ -1928,14 +1928,14 @@ function TurnAirUnitAndAttackTarget(oBomber, oTarget, bDontAdjustMicroFlag, bCon
             M28Orders.IssueTrackedAttack(oBomber, oTarget, false, 'NoMicrAt', false)
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function MoveAwayFromFactory(oUnit, oEngineerOrFactory)
     --If mobile land has been built by an engineer, check for a factory that built it as well
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MoveAwayFromFactory'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local oFactory
     if EntityCategoryContains(categories.STRUCTURE, oEngineerOrFactory.UnitId) then oFactory = oEngineerOrFactory
@@ -2002,7 +2002,7 @@ function MoveAwayFromFactory(oUnit, oEngineerOrFactory)
         end
         if bDebugMessages == true then LOG(sFunctionRef..': Finished for oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' built from factory '..oFactory.UnitId..M28UnitInfo.GetUnitLifetimeCount(oFactory)..' at time='..GetGameTimeSeconds()) end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DelayedUnitMove(oUnit, tMoveDirection, iMoveThreshold, bAddToExistingQueue, sOptionalOrderDesc, bOverrideMicroOrder, iSecondsToWait)
@@ -2017,7 +2017,7 @@ function MegalithRetreatMicro(oUnit, tRallyPoint, tClosestFriendlyBase, oClosest
     --Tries to retreat the unit, returns false if couldnt find suitable retreat location
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MegalithRetreatMicro'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bGivenOrder = false
 
@@ -2102,7 +2102,7 @@ function MegalithRetreatMicro(oUnit, tRallyPoint, tClosestFriendlyBase, oClosest
         end
         if bDebugMessages == true then LOG(sFunctionRef..': Near end of code, oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; bGivenOrder='..tostring(bGivenOrder or false)..'; tMoveDirection='..repru(tMoveDirection)..'; iFacingDirection='..iFacingDirection..'; iAngleToRally='..iAngleToRally..'; iAngleToClosestBase='..iAngleToClosestBase..'; iAngleIfMoving='..iAngleIfMoving..'; oClosestEnemyUnit='..(oClosestEnemyUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oClosestEnemyUnit) or 'nil')..'; Time since last fired weapon='..GetGameTimeSeconds() - (oUnit[M28UnitInfo.refiLastWeaponEvent] or 0)..'; Time='..GetGameTimeSeconds()) end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bGivenOrder
 end
 
@@ -2110,7 +2110,7 @@ function MonkeylordRetreatMicro(oUnit, tRallyPoint, tClosestFriendlyBase, oClose
     --Tries to retreat the unit, returns false if couldnt find suitable retreat location
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MonkeylordRetreatMicro'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bGivenOrder = false
 
@@ -2264,7 +2264,7 @@ function MonkeylordRetreatMicro(oUnit, tRallyPoint, tClosestFriendlyBase, oClose
         end
         if bDebugMessages == true then LOG(sFunctionRef..': Near end of code, oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; bGivenOrder='..tostring(bGivenOrder or false)..'; tMoveDirection='..repru(tMoveDirection)..'; iFacingDirection='..iFacingDirection..'; iAngleToRally='..iAngleToRally..'; iAngleIfMoving='..iAngleIfMoving..'; oClosestEnemyUnit='..(oClosestEnemyUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oClosestEnemyUnit) or 'nil')..'; Time since last fired weapon='..GetGameTimeSeconds() - (oUnit[M28UnitInfo.refiLastWeaponEvent] or 0)..'; Time='..GetGameTimeSeconds()) end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bGivenOrder
 end
 
@@ -2272,7 +2272,7 @@ function MoveAndKillAirUnit(oUnit)
     --Move to a random nearby positionand then ctrl-k; reason is to reduce likelihood we are detsroying existing wrecks
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MoveAndKillAirUnit'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if M28UnitInfo.IsUnitValid(oUnit) then --redundancy
         if bDebugMessages == true then LOG(sFunctionRef..': About to give more and kill order to unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; time='..GetGameTimeSeconds()) end
@@ -2317,9 +2317,9 @@ function MoveAndKillAirUnit(oUnit)
                     if bDebugMessages == true then LOG(sFunctionRef..': Have got location to move to for unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; .Dead='..tostring(oUnit.Dead or false)..'; been destroyed='..tostring(oUnit:BeenDestroyed())..'; tPotentialPosition='..repru(tPotentialPosition)) end
                     M28Orders.IssueTrackedMove(oUnit, tPotentialPosition, 0, false, 'MveToDie', true)
                     TrackTemporaryUnitMicro(oUnit, 3)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitSeconds(3)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     if M28UnitInfo.IsUnitValid(oUnit) then
                         M28Orders.IssueTrackedKillUnit(oUnit)
                     end
@@ -2328,13 +2328,13 @@ function MoveAndKillAirUnit(oUnit)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function KeepUnitsAwayFromNukeOrTMLTarget(oProjectile, oLauncher, iTeam, bEnemyNuke)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'KeepUnitsAwayFromNukeOrTMLTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if not(oProjectile:BeenDestroyed()) and oProjectile.GetCurrentTargetPosition then
         --LOG('Blueprint for projectile repru='..repru(oProjectile.Blueprint))
@@ -2361,14 +2361,14 @@ function KeepUnitsAwayFromNukeOrTMLTarget(oProjectile, oLauncher, iTeam, bEnemyN
             local iTimeToTarget = iDistToTarget / iSpeed
             if bDebugMessages == true then LOG(sFunctionRef..': iSpeed='..iSpeed..'; iDistToTarget='..iDistToTarget..'; iTimeToTarget='..iTimeToTarget..'; iSearchArea='..iSearchArea..'; Excess time='..(iTimeToTarget - iSearchArea / 2)*10) end
             if iTimeToTarget >= iSearchArea / 2 + 1 and (not(bIsTML) or iTimeToTarget >= iSearchArea / 2 + 2) then --wait until almost the last moment before moving away; however want to allow enough time for a unit in the middle of the target to get out of the way
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 if bIsTML then --when testing, missile hit when timetotarget was less than 1s, but dodged when it was 2.1s (campaign mission Cybran TML)
                     if bDebugMessages == true then LOG(sFunctionRef..': Will wait '..math.max(1, math.floor((iTimeToTarget - 2 - iSearchArea / 2)*10))..' ticks before giving move orders to move away') end
                     WaitTicks(math.max(1, math.floor((iTimeToTarget - 2 - iSearchArea / 2)*10)))
                 else
                     WaitTicks(math.max(1, math.floor((iTimeToTarget - 1 - iSearchArea / 2)*10)))
                 end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
             local iAngleToUnit
             local iMoveDistance = iSearchArea + 15
@@ -2429,20 +2429,20 @@ function KeepUnitsAwayFromNukeOrTMLTarget(oProjectile, oLauncher, iTeam, bEnemyN
                         end
                     end
                 end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitSeconds(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function MonitorEnemyNukeOrTMLMissileForIntel(oProjectile, iTeam)
     --Intended for hostile nuke - want to try and take evasive action once we see hten uke being launched
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MonitorEnemyNukeOrTMLMissileForIntel'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of loop for iTeam='..iTeam..'; oProjectile.Launcher='..(oProjectile.Launcher.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oProjectile.Launcher) or 'nil')..'; oProjectile.GetCurrentTargetPosition='..reprs(oProjectile.GetCurrentTargetPosition)..'; Time='..GetGameTimeSeconds()) end
     if not(oProjectile:BeenDestroyed()) and oProjectile.GetCurrentTargetPosition then
@@ -2475,31 +2475,31 @@ function MonitorEnemyNukeOrTMLMissileForIntel(oProjectile, iTeam)
                     end
                     if bHaveIntel then break end
                 end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(iTickDelayBetweenChecks)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
             if bDebugMessages == true then LOG(sFunctionRef..': Exited the projectile monitor loop, bHaveIntel='..tostring(bHaveIntel)..'; Time='..GetGameTimeSeconds()) end
             if bHaveIntel then
                 if EntityCategoryContains(M28UnitInfo.refCategorySML, oProjectile.Launcher.UnitId)
                 or EntityCategoryContains(M28UnitInfo.refCategoryTML, oProjectile.Launcher.UnitId) then
                     if bDebugMessages == true then LOG(sFunctionRef..': We have intel of enemy TML or nuke so will make units avoid the target') end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     KeepUnitsAwayFromNukeOrTMLTarget(oProjectile, oProjectile.Launcher, iTeam, true)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                 else
                     M28Utilities.ErrorHandler('Unrecognised missile launcher type, need code adding')
                 end
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderAirAAHoverAttackTowardsTarget(oUnit, oWeapon)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderAirAAHoverAttackTowardsTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     --Switched to use stop-micro instead
 
     local oTarget = oWeapon:GetCurrentTarget()
@@ -2567,9 +2567,9 @@ function ConsiderAirAAHoverAttackTowardsTarget(oUnit, oWeapon)
                     else iMaxTimeBetweenShotsWanted = iMaxTimeBetweenShotsWanted + math.max(2, iMaxTimeBetweenShotsWanted * 0.25)
                         --v306 and earlier: else iMaxTimeBetweenShotsWanted = iMaxTimeBetweenShotsWanted + math.max(0.5, iMaxTimeBetweenShotsWanted * 0.15)
                     end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitTicks(1)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
                     --local bManualAttack, iCurSpeed
                     local bUseStopMicro = EntityCategoryContains(M28UnitInfo.refCategoryAirAA *  categories.TECH3, oTarget.UnitId)
@@ -2599,9 +2599,9 @@ function ConsiderAirAAHoverAttackTowardsTarget(oUnit, oWeapon)
                             M28Orders.IssueTrackedMove(oUnit, tMoveViaPoint, iReorderDist, false, 'AAM2T', true)
                         elseif bDebugMessages == true then LOG(sFunctionRef..': Doing stop micro')
                         end
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         WaitTicks(1)
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                         --Select new target if are currently stopped and cur target is dead
                         if bDebugMessages == true then LOG(sFunctionRef..': Will select new target if currently stopped and cur target is dead, is oUnit valid='..tostring(M28UnitInfo.IsUnitValid(oUnit))..'; Is oTarget valid='..tostring(M28UnitInfo.IsUnitValid(oTarget))..'; oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; Time='..GetGameTimeSeconds()) end
                         if M28UnitInfo.IsUnitValid(oUnit) and ((bUseStopMicro and bLastOrderWasStopOrder and not(M28UnitInfo.IsUnitValid(oTarget)))
@@ -2819,9 +2819,9 @@ function ConsiderAirAAHoverAttackTowardsTarget(oUnit, oWeapon)
                         break
                     end
                 end
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         WaitTicks(1)
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     end
                     --]]
                     if bDebugMessages == true then LOG(sFunctionRef..': Turning off special micro6') end
@@ -2830,14 +2830,14 @@ function ConsiderAirAAHoverAttackTowardsTarget(oUnit, oWeapon)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function T1OrT3HoverBombTarget(oBomber, oTarget, bDontAdjustMicroFlag, bContinueAttackingUntilTargetDead, bAbortForGroundAAUnlessTargetIsEngineer, bAbortOnceDroppedBomb)
     --Based on combination of ahwassa approach and hoverAA approach
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'T1OrT3HoverBombTarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oBomber='..oBomber.UnitId..M28UnitInfo.GetUnitLifetimeCount(oBomber)..'; oTarget='..oTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTarget)..'; bDontAdjustMicroFlag='..tostring(bDontAdjustMicroFlag or false)..'; bContinueAttackingUntilTargetDead='..tostring(bContinueAttackingUntilTargetDead or false)..'; bAbortForGroundAAUnlessTargetIsEngineer='..tostring(bAbortForGroundAAUnlessTargetIsEngineer or false)..'; refbSpecialMicroActive='..tostring((oBomber[M28UnitInfo.refbSpecialMicroActive] or false))..'; GameTime='..GetGameTimeSeconds()) end
     if M28UnitInfo.IsUnitValid(oBomber) and M28UnitInfo.IsUnitValid(oTarget) and (not(oBomber[M28UnitInfo.refbSpecialMicroActive]) or oBomber[M28UnitInfo.refbLowerPriorityMicroActive]) then
@@ -3009,9 +3009,9 @@ function T1OrT3HoverBombTarget(oBomber, oTarget, bDontAdjustMicroFlag, bContinue
                 end
             end
             if bDebugMessages == true then LOG(sFunctionRef..': end of loop, will repeat unless have reached max microing time, Time='..GetGameTimeSeconds()..'; iMaxMicroTime is '..iMaxMicroTime..'; Time spent so far='..GetGameTimeSeconds() - iStartTime..'; Bomber speed='..iBomberSpeed..'; oTarget='..oTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTarget)) end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
         if oBomber[M28UnitInfo.refbSpecialMicroActive] and not(bDontAdjustMicroFlag) then
             if bDebugMessages == true then LOG(sFunctionRef..': Turning off special micro8') end
@@ -3019,13 +3019,13 @@ function T1OrT3HoverBombTarget(oBomber, oTarget, bDontAdjustMicroFlag, bContinue
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of hover bomb code, is bomber valid='..tostring(M28UnitInfo.IsUnitValid(oBomber))..'; Is target valid='..tostring(M28UnitInfo.IsUnitValid(oTarget))..'; Time='..GetGameTimeSeconds()) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFromEnemyACU)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'SuicideExperimentalIntoEnemyACU'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oUnit='..(oUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oUnit) or 'nil')..'; Is unit valid='..tostring(M28UnitInfo.IsUnitValid(oUnit))..'; Time='..GetGameTimeSeconds()) end
     if M28UnitInfo.IsUnitValid(oUnit) and M28UnitInfo.IsUnitValid(oClosestACUNearUnit) and not(oUnit[M28UnitInfo.refbSpecialMicroActive]) then
         EnableUnitMicroUntilManuallyTurnOff(oUnit, false)
@@ -3086,9 +3086,9 @@ function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFr
                 bLastOrderWasManualAttack = true
                 M28Orders.IssueTrackedAttack(oUnit, oClosestACUNearUnit, false, 'ExpKACUA', true)
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
         if M28UnitInfo.IsUnitValid(oUnit) then
             oUnit[M28UnitInfo.refbSpecialMicroActive] = false
@@ -3096,13 +3096,13 @@ function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFr
             M28UnitInfo.SetUnitWeaponTargetPriorities(oUnit, M28UnitInfo.refWeaponPriorityMegalith, false)
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderAllInLandPushOnACU(aiBrain, oACU)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderAllInLandPushOnACU'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     --Separate to the snipe logic, this instead considers if we have enough threat in the vicinity to do an all-in push with just our tanks
     if M28UnitInfo.IsUnitValid(oACU) and not(aiBrain.M28IsDefeated) then
         local iEnemyACUThreat = M28UnitInfo.GetCombatThreatRating({ oACU}, true)
@@ -3169,7 +3169,7 @@ function ConsiderAllInLandPushOnACU(aiBrain, oACU)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function MoveLandUnitNearACU(oUnit, oACU)
@@ -3227,7 +3227,7 @@ end
 function AssignACUAttackGridSlot(tUnits, oACU)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'AssignACUAttackGridSlot'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --First setup the grid slots for the ACU - for now will just do the same every time, but in theory could adjust these baesd on the size of tUnits
 
@@ -3387,13 +3387,13 @@ function AssignACUAttackGridSlot(tUnits, oACU)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function SuicideExperimentalIntoFatboy(oUnit, oFatboy, iTeam, iPlateau)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'SuicideExperimentalIntoFatboy'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iDistanceFromFatboyWanted = math.max(oUnit[M28UnitInfo.refiDFRange], 40)
     local iCurFacingAngle
@@ -3430,9 +3430,9 @@ function SuicideExperimentalIntoFatboy(oUnit, oFatboy, iTeam, iPlateau)
                 end
                 if bDebugMessages == true then LOG(sFunctionRef..': iCurFacingAngle='..iCurFacingAngle..'; iAngleToFatboy='..iAngleToFatboy..'; iCurAngleAdjust='..iCurAngleAdjust..'; Angle to potential move location='..M28Utilities.GetAngleFromAToB(oUnit:GetPosition(), tPotentialMoveLocation)..'; Time='..GetGameTimeSeconds()) end
                 M28Orders.IssueTrackedMove(oUnit, tPotentialMoveLocation, 5, false, 'SuicFBM', true)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitSeconds(iReadjustInterval)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             else
                 break
                 --Tried with the below but it actually performed slightly worse than just having the default logic apply!
@@ -3451,7 +3451,7 @@ function SuicideExperimentalIntoFatboy(oUnit, oFatboy, iTeam, iPlateau)
             oUnit[M28UnitInfo.refbSpecialMicroActive] = false
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderSurfacingAtlantisToReleaseCargo(oUnit)
@@ -3529,7 +3529,7 @@ function IsTargetRunningAway(oPotentialTarget, oUnit, iCurSpeed, iOurMaxSpeed, i
     --For some reason have to have this as a standalone function for the code to run
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'IsTargetRunningAway'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if not(oUnit.Dead) then --wierd bug where despite exact same timestamp oUnit returns valid before function is called, and dead/invalid during the function
         if not(iCurSpeed) then iCurSpeed = M28UnitInfo.GetUnitSpeed(oUnit) end
@@ -3553,7 +3553,7 @@ function IsTargetRunningAway(oPotentialTarget, oUnit, iCurSpeed, iOurMaxSpeed, i
                         --Is enemy going in similar direction to us?
                         if M28Utilities.GetAngleDifference(iCurFacingAngle, M28UnitInfo.GetUnitFacingAngle(oPotentialTarget)) <= 10 then
                             if bDebugMessages == true then LOG(sFunctionRef..': Target is unsuitable') end
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return true
                         end
                     end
@@ -3562,14 +3562,14 @@ function IsTargetRunningAway(oPotentialTarget, oUnit, iCurSpeed, iOurMaxSpeed, i
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Target is suitable') end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
 function SuicideYthothaIntoEnemyBase(oUnit, tEnemyBaseToSuicideInto, iMaxDistFromBase, iTeam, tFirstTargetLocation)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'SuicideYthothaIntoEnemyBase'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if M28UnitInfo.IsUnitValid(oUnit) and not(oUnit[M28UnitInfo.refbSpecialMicroActive]) then
         local iCurDist
@@ -3618,22 +3618,22 @@ function SuicideYthothaIntoEnemyBase(oUnit, tEnemyBaseToSuicideInto, iMaxDistFro
                 end
                 --Clear first value
                 tFirstTargetLocation = nil
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitSeconds(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
             if M28UnitInfo.IsUnitValid(oUnit) then
                 oUnit[M28UnitInfo.refbSpecialMicroActive] = false
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderDelayedMissileDodge(oTarget, oLauncher, oWeapon, iTimeToDodge, iTimeToWaitInSeconds, iDistanceFromOrigPositionToDodge)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderDelayedMissileDodge'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     local tPositionWhenConsideringDelay = {oTarget:GetPosition()[1], oTarget:GetPosition()[2], oTarget:GetPosition()[3]}
     WaitSeconds(iTimeToWaitInSeconds)
     if M28UnitInfo.IsUnitValid(oTarget) then

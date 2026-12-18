@@ -70,7 +70,7 @@ refbACUSnipeModeActive = 'M28ACUSnipA' --true if are trying to kill enemy ACU (v
 function ACUBuildUnit(aiBrain, oACU, iCategoryToBuild, iMaxAreaToSearchForAdjacencyAndUnderConstruction, iMaxAreaToSearchForBuildLocation, iOptionalAdjacencyCategory, iOptionalCategoryBuiltUnitCanBuild, tOptionalSearchLocation)
     local sFunctionRef = 'ACUBuildUnit'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --Do we have a nearby unit of the type we want to build under construction?
     local tNearbyUnitsOfCategoryToBuild = aiBrain:GetUnitsAroundPoint(iCategoryToBuild, oACU:GetPosition(), iMaxAreaToSearchForAdjacencyAndUnderConstruction, 'Ally')
@@ -145,13 +145,13 @@ function ACUBuildUnit(aiBrain, oACU, iCategoryToBuild, iMaxAreaToSearchForAdjace
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ACUActionBuildFactory(aiBrain, oACU, iPlateauOrZero, iLandOrWaterZone, tLZData, tLZTeamData, iFactoryCategoryOverride, iEngineerActionOverride)
     local sFunctionRef = 'ACUActionBuildFactory'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iMaxAreaToSearch = 35
     local iCategoryToBuild
@@ -216,14 +216,14 @@ function ACUActionBuildFactory(aiBrain, oACU, iPlateauOrZero, iLandOrWaterZone, 
     M28Engineer.SearchForBuildableLocationsForLandOrWaterZone(aiBrain, iPlateauOrZero, iLandOrWaterZone, iSearchSegments)
     ACUBuildUnit(aiBrain, oACU, iCategoryToBuild, iMaxAreaToSearch, iMaxAreaToSearch * 2, M28Engineer.tiActionAdjacentCategory[(iEngineerActionOverride or M28Engineer.refActionBuildLandFactory)], M28UnitInfo.refCategoryEngineer)
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ACUActionAssistHydro(aiBrain, oACU, tLZOrWZData, tLZOrWZTeamData, oOptionalUnderConstructionHydro)
     --If have hydro under construction then assist the hydro if it's within build range; if not under construciton or out of build range then move towards it
     local sFunctionRef = 'ACUActionAssistHydro'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --Redundancy - make sure we have hydros in this LZ:
     local iPlateau, iLandZone = M28Map.GetPlateauAndLandZoneReferenceFromPosition(oACU:GetPosition(), true, oACU)
@@ -313,13 +313,13 @@ function ACUActionAssistHydro(aiBrain, oACU, tLZOrWZData, tLZOrWZTeamData, oOpti
     else
         M28Utilities.ErrorHandler('Trying to buidl hydro when none nearby')
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ACUActionBuildAA(aiBrain, oACU, iPlateauOrZero, iLandOrWaterZone, tLZData, tLZTeamData)
     local sFunctionRef = 'ACUActionBuildAA'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iMaxAreaToSearch = 35
     local iCategoryToBuild = M28UnitInfo.refCategoryGroundAA
@@ -335,13 +335,13 @@ function ACUActionBuildAA(aiBrain, oACU, iPlateauOrZero, iLandOrWaterZone, tLZDa
     M28Engineer.SearchForBuildableLocationsForLandOrWaterZone(aiBrain, iPlateauOrZero, iLandOrWaterZone, iSearchSegments)
     ACUBuildUnit(aiBrain, oACU, iCategoryToBuild, iMaxAreaToSearch, iMaxAreaToSearch * 2)
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ACUActionBuildPower(aiBrain, oACU)
     local sFunctionRef = 'ACUActionBuildPower'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iCategoryToBuild = M28UnitInfo.refCategoryPower
     local iMaxAreaToSearch = 16
@@ -352,13 +352,13 @@ function ACUActionBuildPower(aiBrain, oACU)
     if bDebugMessages == true then LOG(sFunctionRef..': About to tell ACU to build power; is optional adjacency category nil='..tostring(iOptionalAdjacencyCategory == nil)) end
     ACUBuildUnit(aiBrain, oACU, iCategoryToBuild, iMaxAreaToSearch, iMaxAreaToSearch * 3, iOptionalAdjacencyCategory, nil)
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ACUActionBuildMex(aiBrain, oACU, iAreaToSearchOverride)
     local sFunctionRef = 'ACUActionBuildMex'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     local iMaxAreaToSearch = iAreaToSearchOverride
     --Increase search range if still doing initial build order, as this suggests we have mexes in our initial land zone that we havent built on yet
     if not(iMaxAreaToSearch) then
@@ -378,13 +378,13 @@ function ACUActionBuildMex(aiBrain, oACU, iAreaToSearchOverride)
     end
     ACUBuildUnit(aiBrain, oACU, iMexCategoryWanted, iMaxAreaToSearch, iMaxAreaToSearch * 2, nil, nil)
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function MoveACUToNearbyWaterForFactory(aiBrain, oACU, tLZOrWZData, iOptionalMinPondValue)
     local sFunctionRef = 'MoveACUToNearbyWaterForFactory'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iTeam = aiBrain.M28Team
 
@@ -442,13 +442,13 @@ function MoveACUToNearbyWaterForFactory(aiBrain, oACU, tLZOrWZData, iOptionalMin
             M28Orders.IssueTrackedMove(oACU, tPotentialDestination, 2, false, 'MoveToNBL', false)
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetLowMexMapEarlyACUOrder(aiBrain, oACU, iPlateauOrZero, iLZOrWZ, tLZOrWZData, tLZOrWZTeamData)
     local sFunctionRef = 'GetLowMexMapEarlyACUOrder'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code for brain '..aiBrain.Nickname..'; aiBrain[M28Economy.refiGrossEnergyBaseIncome]='..aiBrain[M28Economy.refiGrossEnergyBaseIncome]..'; aiBrain[M28Economy.refiGrossMassBaseIncome]='..aiBrain[M28Economy.refiGrossMassBaseIncome]..'; refbLowMexGetEarlyGun='..tostring(aiBrain[M28Overseer.refbLowMexGetEarlyGun] or false)..'; refiUpgradeCount='..(oACU[refiUpgradeCount] or 'nil')) end
 
@@ -645,13 +645,13 @@ function GetLowMexMapEarlyACUOrder(aiBrain, oACU, iPlateauOrZero, iLZOrWZ, tLZOr
         end
 
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetACUEarlyGameOrders(aiBrain, oACU)
     local sFunctionRef = 'GetACUEarlyGameOrders'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iPlateauOrZero, iLZOrWZ = M28Map.GetClosestPlateauOrZeroAndZoneToPosition(oACU:GetPosition())
 
@@ -1647,13 +1647,13 @@ function GetACUEarlyGameOrders(aiBrain, oACU)
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, is ACU table of last orders empty='..tostring(M28Utilities.IsTableEmpty(oACU[M28Orders.reftiLastOrders]))..'; Does ACU have valid order='..tostring(M28Conditions.DoesACUHaveValidOrder(oACU))..'; refbDoingInitialBuildOrder='..tostring(oACU[refbDoingInitialBuildOrder] or false)) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
     local sFunctionRef = 'RemovePreferredUpgradesThatWeAlreadyHave'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if M28Utilities.IsTableEmpty(oACU[reftPreferredUpgrades]) == false and oACU.HasEnhancement then
         local tObsoletePreRequisites = {}
@@ -1735,14 +1735,14 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetUpgradePathForACU(oACU, bWantToDoTeleSnipe)
     --Records the order of upgrades we will want for the ACU
     local sFunctionRef = 'GetUpgradePathForACU'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -2254,7 +2254,7 @@ function GetACUUpgradeWanted(oACU, bWantToDoTeleSnipe, tLZOrWZData, tLZOrWZTeamD
     --Returns nil if cantr find anything; also returns true as a second variable if we have a low cost upgrade
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetACUUpgradeWanted'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -2553,14 +2553,14 @@ function GetACUUpgradeWanted(oACU, bWantToDoTeleSnipe, tLZOrWZData, tLZOrWZTeamD
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return sUpgradeWanted, bIgnoreOtherConditions
 end
 
 function GetUpgradeForSACU(oSACU, bWantBuildPower, bForceGetNewUpgradePath, bWantShieldField)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetUpgradeForSACU'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --E.g. used when overflowing resources and want engineer upgrade for the SACU
     local sUpgradeWanted
@@ -2706,14 +2706,14 @@ function GetUpgradeForSACU(oSACU, bWantBuildPower, bForceGetNewUpgradePath, bWan
         end
     end
     if not(sUpgradeWanted) and bWantBuildPower then oSACU[refbTriedAndFailedToGetBuildRateUpgrade] = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return sUpgradeWanted
 end
 
 function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'DoesACUWantToRun'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -3557,7 +3557,7 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
 
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, bWantToRun='..tostring(bWantToRun)) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bWantToRun
 end
 
@@ -3565,7 +3565,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
     --Returns true if want ACU to return to the core base - to be used when ACU is facing critical threat that could kill it vs the normal 'does acu want to run' where ACU might return to an island sub-base
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'DoesACUWantToReturnToCoreBase'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -3575,12 +3575,12 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
     --If big threat or ACU very low health then retreat; exception if ACU on full health with no enemies in this zone
     if tLZOrWZTeamData[M28Map.subrefLZbCoreBase] and iACUHealthPercentage >= 1 and not(tLZOrWZTeamData[M28Map.subrefbDangerousEnemiesInThisLZ]) and (tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) == 0 and M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] <= 500 * M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyAirTech] then
         if bDebugMessages == true then LOG(sFunctionRef..': ACU is on full health and in the core zone with no major enemy threat so wont try to return to core base') end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return false
         --If are in our core base and have more than half health then also dont run if we wouldnt run normally
     elseif tLZOrWZTeamData[M28Map.subrefLZbCoreBase] and tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat] == 0 and iACUHealthPercentage >= 0.6 and not(DoesACUWantToRun(iPlateauOrZero, iLandOrWaterZone, tLZOrWZData, tLZOrWZTeamData, oACU)) then
         if bDebugMessages == true then LOG(sFunctionRef..': Already in core base, ACU has mor than half health, and doesnt want to run more generally, so wont run afterall') end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return false
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code for ACU '..oACU.UnitId..M28UnitInfo.GetUnitLifetimeCount(oACU)..' owned by '..oACU:GetAIBrain().Nickname..' on team '..iTeam..'; Dangerous for ACUs='..tostring(M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs])..'; ACU health percent='..iACUHealthPercentage..'; Air to ground threat='..tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat]..'; Team air to ground threat='..M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat]..'; Nearby enemy air to ground threat='..M28Conditions.GetNearbyEnemyAirToGroundThreat(tLZOrWZData, tLZOrWZTeamData, iTeam, 175, 0)..'; Mod dist%='..tLZOrWZTeamData[M28Map.refiModDistancePercent]..'; Have air control='..tostring(M28Team.tAirSubteamData[oACU:GetAIBrain().M28AirSubteam][M28Team.refbHaveAirControl])..'; Assassinationorsimilar='..tostring(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar])..'; Highest individual brain air to ground threat='..M28Conditions.GetHighestAirToGroundThreatForIndividualEnemyBrain(iTeam)..'; Dist to closest friendly base='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZOrWZTeamData[M28Map.reftClosestFriendlyBase])) end
@@ -3606,7 +3606,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
         if bDebugMessages == true then LOG(sFunctionRef..': iClosestLandExperimental='..iClosestLandExperimental..'; will run if it is close (unless have cloak and close to base)') end
         if iClosestLandExperimental <= 200 and (not(oACU:HasEnhancement('CloakingGenerator')) or tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.1 or M28UnitInfo.CanSeeUnit(oClosestLandExp:GetAIBrain(), oACU, false)) then
             if bDebugMessages == true then LOG(sFunctionRef..': enemy has exp that is too close') end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         end
 
@@ -3617,11 +3617,11 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
             local iDistToFriendlyBase = M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZOrWZTeamData[M28Map.reftClosestFriendlyBase])
             if bDebugMessages == true then LOG(sFunctionRef..': Will retreat if overextending, iDistToFriendlyBase='..iDistToFriendlyBase..'; Mod dist%='..tLZOrWZTeamData[M28Map.refiModDistancePercent]..'; Enemy nearby air to ground (aborting at threshold)='..M28Conditions.GetNearbyEnemyAirToGroundThreat(tLZOrWZData, tLZOrWZTeamData, iTeam, 175, 800)) end
             if tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.2 and iDistToFriendlyBase >= 200 and ((iDistToFriendlyBase >= 300 and tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.45) or M28Conditions.GetNearbyEnemyAirToGroundThreat(tLZOrWZData, tLZOrWZTeamData, iTeam, 175, 800)) then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return false
 
     end
@@ -3650,7 +3650,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                 M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] * (0.35 + math.min(math.max(-0.15,tLZOrWZTeamData[M28Map.refiModDistancePercent] - 0.4), 0.2)) >= M28Conditions.GetFriendlyMAAInThisAndAdjacentLandZones(tLZOrWZData, tLZOrWZTeamData, iPlateauOrZero, iTeam)))
             ) then
         if bDebugMessages == true then LOG(sFunctionRef..': Is dangerous for ACU or low health or large enemy air to ground threat so returning to base; First condition row='..tostring(((M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs] and (GetGameTimeSeconds() >= 1080 or tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.35 or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28Team.tTeamData[iTeam][M28Team.refiConstructedExperimentalCount] > 0 or M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftEnemyLandExperimentals]) == false or iACUHealthPercentage < 0.9 or (tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.25 and M28Utilities.GetDistanceBetweenPositions(tLZOrWZData[M28Map.subrefMidpoint], tLZOrWZTeamData[M28Map.reftClosestFriendlyBase]) >= 175))) or iACUHealthPercentage <= 0.4 or (tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) >= 400) or iACUHealthPercentage <= 0.4 or (tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) >= 400)..'; Eception to first row condition='..tostring(not(M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftEnemyLandExperimentals]) and not(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) and GetGameTimeSeconds() <= 1200 and iACUHealthPercentage >= 0.95 and oACU[refiUpgradeCount] >= 2 and (M28UnitInfo.GetCombatThreatRating({ oACU}, false) or 0) >= 3500 and M28Utilities.GetDistanceBetweenPositions(tLZOrWZData[M28Map.subrefMidpoint], tLZOrWZTeamData[M28Map.reftClosestFriendlyBase]) <= 250))..'; Is furthest ACU from friendly base='..tostring(M28Conditions.IsFurthestACUToFriendlyBase(oACU, tLZOrWZTeamData, iTeam))..'; 3rd row condition='..tostring((not(tLZOrWZTeamData[M28Map.subrefLZbCoreBase]) and M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] >= math.max(500, 500 * M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyAirTech], (tLZOrWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA] or 0) + (tLZOrWZTeamData[M28Map.subrefLZThreatAllyMAA] or 0))))..'; 4th row condition='..tostring((M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or (not(M28Team.tAirSubteamData[oACU:GetAIBrain().M28AirSubteam][M28Team.refbHaveAirControl]) and (M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] > 1200 or M28Team.iPlayersAtGameStart <= 4 or M28Conditions.GetHighestAirToGroundThreatForIndividualEnemyBrain(iTeam) > 400))))..'; 5th row condition='..tostring((M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] > 1000 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount] or (tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.45 and (M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZOrWZTeamData[M28Map.reftClosestFriendlyBase]) >= 180 or iACUHealthPercentage <= 0.75) and (tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.55 or (tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.45 and M28Map.iMapSize >= 1000))) or iACUHealthPercentage <= 0.95 or oACU[refiUpgradeCount] <= 1 or M28Conditions.GetNearbyEnemyAirToGroundThreat(tLZOrWZData, tLZOrWZTeamData, iTeam, 175, 0) > math.max(100, (tLZOrWZTeamData[M28Map.subrefLZOrWZThreatAllyGroundAA] or 0) * 2.5)))..'; MAA in this and adj zone='..M28Conditions.GetFriendlyMAAInThisAndAdjacentLandZones(tLZOrWZData, tLZOrWZTeamData, iPlateauOrZero, iTeam)..'; Total enemy air to ground threat='..M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat]..'; Mod dist='..tLZOrWZTeamData[M28Map.refiModDistancePercent]..'; Enemy air to ground factor for check='..(0.35 + math.min(math.max(-0.15,tLZOrWZTeamData[M28Map.refiModDistancePercent] - 0.4), 0.2))..'; 7th row='..tostring(((M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyAirTech] >= 3 or GetGameTimeSeconds() >= 1080 or M28Team.tTeamData[iTeam][M28Team.refiEnemyAirToGroundThreat] >= 3000 or iACUHealthPercentage <= 0.9 or tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.6 or iPlateauOrZero == 0) and (M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or not(M28Conditions.IsFurthestACUToFriendlyBase(oACU, tLZOrWZTeamData, iTeam)))))..'; En land tech='..M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyGroundTech]..'; En air tech='..M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyAirTech]..'; ACU health%='..iACUHealthPercentage..'; Plateau='..iPlateauOrZero..'; Is table of enemy land exp empty='..tostring(M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftEnemyLandExperimentals]))) end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return true
     else
         --Run if enemy has an ACU with upgrades or is upgrading and we have no upgrades
@@ -3669,7 +3669,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                 end
                 if bDebugMessages == true then LOG(sFunctionRef..': iClosestEnemyACU with better range than us='..iClosestEnemyACU) end
                 if iClosestEnemyACU <= 175 then
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 else
                     --If not a core expansion, then check there is actually an enemy unit nearby (such that we are liekly going to be attacking)
@@ -3684,22 +3684,22 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                                 if M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), oNearestUnit:GetPosition()) <= 50 then
                                     if bDebugMessages == true then LOG(sFunctionRef..': Closest enmy unit is within 50 so dont want to run as it may be better to attack') end
                                 else
-                                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                                     return true
                                 end
                             else
-                                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                                 return true
                             end
                         else
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return true
                         end
                     end
 
                 end
             else
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             end
         end
@@ -3710,7 +3710,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                 and (tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.4 or (not(M28Map.bIsCampaignMap) and tLZOrWZTeamData[M28Map.refiModDistancePercent] >= 0.2 and M28Utilities.GetDistanceBetweenPositions(tLZOrWZData[M28Map.subrefMidpoint], tLZOrWZTeamData[M28Map.reftClosestFriendlyBase]) >= 180 and (oACU[refiUpgradeCount] < 2 or tLZOrWZTeamData[M28Map.refiEnemyAirToGroundThreat] > 0 or iACUHealthPercentage <= 0.8 or (M28Map.iMapSize >= 1000 and M28Utilities.GetDistanceBetweenPositions(tLZOrWZData[M28Map.subrefMidpoint], tLZOrWZTeamData[M28Map.reftClosestFriendlyBase]) >= 150))))
         then
             if bDebugMessages == true then LOG(sFunctionRef..': Vulnerable to an air snipe so want to retreat, oACU[refiUpgradeCount]='..oACU[refiUpgradeCount]) end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         else
             --If ACU is upgrading then we wont have checked if we want to run, so do a check of enemy threat and consider running
@@ -3765,7 +3765,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                                     if bDebugMessages == true then LOG(sFunctionRef..': Will return to base if we also want to run') end
                                     if DoesACUWantToRun(iPlateauOrZero, iLandOrWaterZone, tLZOrWZData, tLZOrWZTeamData, oACU) then
                                         if bDebugMessages == true then LOG(sFunctionRef..': Want to cancel upgrade and return to base') end
-                                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                                         return true
                                     end
                                 end
@@ -3778,7 +3778,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                     for iExp, oExp in M28Team.tTeamData[iTeam][M28Team.reftEnemyLandExperimentals] do
                         if not(oExp.Dead) and oExp[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][1] == iPlateauOrZero and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), oExp:GetPosition()) <= 100 and DoesACUWantToRun(iPlateauOrZero, iLandOrWaterZone, tLZOrWZData, tLZOrWZTeamData, oACU) then
                             if bDebugMessages == true then LOG(sFunctionRef..': want to cancel upgrade due to approaching enemy experimental') end
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return true
                         end
                     end
@@ -3796,7 +3796,7 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                 --Assume a player would have a reasonable sense of if very far ahead on eco, so will use a much higher eco threshold as a rough proxy of just 'we are ahead on eco
                 if bDebugMessages == true then LOG(sFunctionRef..': iEnemyEco='..iEnemyEco..'; Gross mass='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass]) end
                 if iEnemyEco * 1.35 < M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] then
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 end
             end
@@ -3897,19 +3897,19 @@ function DoesACUWantToReturnToCoreBase(iPlateauOrZero, iLandOrWaterZone, tLZOrWZ
                     end
                 end
                 if bDebugMessages == true then LOG(sFunctionRef..': Do we want to return to base due to water being dangerous? bWantACUToRun='..tostring(bWantACUToRun)) end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return bWantACUToRun
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GiveOverchargeOrderIfRelevant(tLZData, tLZTeamData, oACU, iPlateauOrZero, iLandOrWaterZone)
     --Are there enemies in this LZ or adjacent, and do we have the energy to overcharge?
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GiveOverchargeOrderIfRelevant'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -3931,13 +3931,13 @@ function GiveOverchargeOrderIfRelevant(tLZData, tLZTeamData, oACU, iPlateauOrZer
                 else
                     M28Orders.IssueTrackedOvercharge(oACU, oUnitToOvercharge, false, 'OC', true)
                     if bDebugMessages == true then LOG(sFunctionRef..': Have just told ACU '..oACU.UnitId..M28UnitInfo.GetUnitLifetimeCount(oACU)..' owned by '..oACU:GetAIBrain().Nickname..' to overcharge '..oUnitToOvercharge.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnitToOvercharge)..'; Dist to this unit='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), oUnitToOvercharge:GetPosition())..'; ACU DF range='..oACU[M28UnitInfo.refiDFRange]) end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 end
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -3946,7 +3946,7 @@ function AttackNearestEnemyWithACU(iPlateau, iLandZone, tLZData, tLZTeamData, oA
     --returns true if given order; returns false if not, and optionally returns the closest enemy dist
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'AttackNearestEnemyWithACU'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -4070,7 +4070,7 @@ function AttackNearestEnemyWithACU(iPlateau, iLandZone, tLZData, tLZTeamData, oA
             local iACUZoneTravelDistToBase
             if bDebugMessages == true then LOG(sFunctionRef..': iStartPlateau='..(iStartPlateau or 'nil')..'; iStartZone='..(iStartZone or 'nil')..'; bAbortDueToStartingPD='..tostring(bAbortDueToStartingPD or false)) end
             if bAbortDueToStartingPD then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return false
             end
             if iStartPlateau > 0 and iStartZone > 0 then
@@ -4637,7 +4637,7 @@ function AttackNearestEnemyWithACU(iPlateau, iLandZone, tLZData, tLZTeamData, oA
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 
     if oEnemyToTarget then return true
     else
@@ -4652,7 +4652,7 @@ function ConsiderBuildingMex(tLZOrWZData, tLZOrWZTeamData, oACU, iOptionalMaxDis
 
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderBuildingMex'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local aiBrain = oACU:GetAIBrain()
 
@@ -4753,7 +4753,7 @@ function ConsiderBuildingMex(tLZOrWZData, tLZOrWZTeamData, oACU, iOptionalMaxDis
                             end
 
                         end
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         return true
                     end
                 end
@@ -4761,14 +4761,14 @@ function ConsiderBuildingMex(tLZOrWZData, tLZOrWZTeamData, oACU, iOptionalMaxDis
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, did not give build mex order') end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
 function ConsiderNearbyReclaimForACUOrEngineer(iPlateau, iLandZone, tLZData, tLZTeamData, oEngineer, bOnlyConsiderIfInBuildRange, iIndividualReclaimThresholdOverride, iTotalReclaimFactorOverride, iMassStoredThresholdOverride)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderNearbyReclaimForACUOrEngineer'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -4824,12 +4824,12 @@ function ConsiderNearbyReclaimForACUOrEngineer(iPlateau, iLandZone, tLZData, tLZ
             local tLastOrder = oEngineer[M28Orders.reftiLastOrders][oEngineer[M28Orders.refiOrderCount]]
             if bGivenOrder and tLastOrder and tLastOrder[M28Orders.subrefiOrderType] == M28Orders.refiOrderIssueReclaim then
                 if bDebugMessages == true then LOG(sFunctionRef..': ACU has a reclaim order so will stop') end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -4837,7 +4837,7 @@ function MoveToOtherLandZone(iPlateau, tLZData, iLandZone, oACU)
     --COnsiders the land zone we want to support with the ACU - get the LZ within 175 travel distance that has the greatest value, wants DF support, and has less than 800 enemy threat in it
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'MoveToOtherLandZone'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -5185,14 +5185,14 @@ function MoveToOtherLandZone(iPlateau, tLZData, iLandZone, oACU)
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if iLZToMoveTo or iWaterZoneToConsiderBuildingNavalFactoryInFirst then return true else return false end
 end
 
 function UpdateACULandOrWaterZoneAssignment(oACU, iPlateauOrZero, iLandOrWaterZone, tLZOrWZTeamData)
     local sFunctionRef = 'UpdateACULandOrWaterZoneAssignment'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --Update ACU tracking
     --Is the actual LZ and plateau the same? If not, then need to update tracking
@@ -5236,13 +5236,13 @@ function UpdateACULandOrWaterZoneAssignment(oACU, iPlateauOrZero, iLandOrWaterZo
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderGettingExtraLandFactory(tLZData, tLZTeamData, oACU, iPlateau, iLandZone)
     local sFunctionRef = 'ConsiderGettingExtraLandFactory'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Time='..GetGameTimeSeconds()..'; ACU upgrade count='..(oACU[refiUpgradeCount] or 0)..'; Is ACU in core base='..tostring(tLZTeamData[M28Map.subrefLZbCoreBase])..'; Plateau-LZ='..iPlateau..'-'..(iLandZone or 'nil')..'; Brain mass stored='..oACU:GetAIBrain():GetEconomyStored('MASS')..'; Want more factories for this LZ='..tostring(M28Conditions.WantMoreFactories(oACU:GetAIBrain().M28Team, iPlateau, iLandZone))) end
 
@@ -5263,14 +5263,14 @@ function ConsiderGettingExtraLandFactory(tLZData, tLZTeamData, oACU, iPlateau, i
                     local tLastOrder = oACU[M28Orders.reftiLastOrders][oACU[M28Orders.refiOrderCount]]
                     if bDebugMessages == true then LOG(sFunctionRef..': Just told ACU to try and build a factory, last order='..reprs(tLastOrder)) end
                     if tLastOrder[M28Orders.subrefiOrderType] == M28Orders.refiOrderIssueRepair or tLastOrder[M28Orders.subrefiOrderType] == M28Orders.refiOrderIssueBuild or tLastOrder[M28Orders.subrefiOrderType] == M28Orders.refiOrderIssueGuard then
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         return true
                     end
                 end
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -5279,7 +5279,7 @@ function ConsiderAttackingNearbyNavalUnits(tLZData, tLZTeamData, oACU, iRangeThr
     --Normally called for LZ, but if ACU has toredp attack then the LZData and teamdata may be a waterzone
     local sFunctionRef = 'ConsiderAttackingNearbyNavalUnits'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --Torpedo upgrade ACU - consider moving into water/towards nearby enemy
     local bAttackingWithTorpedo = false
@@ -5494,14 +5494,14 @@ function ConsiderAttackingNearbyNavalUnits(tLZData, tLZTeamData, oACU, iRangeThr
                     M28Orders.IssueTrackedMove(oACU, oClosestEnemyToAttack:GetPosition(), 1.5, false, 'NuMU', false) --Tried doing attack move but often ACU would just stand there with attackmove slightly infront of it, and do nothing while it takes fire, e.g. if enemy isnt visible
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         end
     elseif bAttackingWithTorpedo then
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return true
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTeam, iPlateauOrZero, iLandOrWaterZone)
@@ -5509,7 +5509,7 @@ function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTea
     --Also includes logic for ACU to assist the shield and/or flag it for other engineers to assist
     local sFunctionRef = 'ConsiderRunningToNearestShield'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --No point looking for other core bases if we were the only M28 on the team originally, or if not dangerous for ACU
     if bDebugMessages == true then LOG(sFunctionRef..': M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs]='..tostring(M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs] or false)..'; Orig brain count='..M28Team.tTeamData[iTeam][M28Team.subrefiOrigM28BrainCount]..'; tLZOrWZTeamData[M28Map.refiModDistancePercent]='..tLZOrWZTeamData[M28Map.refiModDistancePercent]) end
@@ -5540,7 +5540,7 @@ function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTea
                         if iNearestShieldWithHealthDist > (oNearestShieldWithHealth:GetBlueprint().Defense.Shield.ShieldSize or 0) * 0.45 - 4 then
                             M28Orders.IssueTrackedMove(oACU, oNearestShieldWithHealth:GetPosition(), 1, false, 'RetrCSh', false)
                             if bDebugMessages == true then LOG(sFunctionRef..': Will retreat ACU to the nearest shield '..oNearestShieldWithHealth.UnitId..M28UnitInfo.GetUnitLifetimeCount(oNearestShieldWithHealth)..'; Special micro active='..tostring(oACU[M28UnitInfo.refbSpecialMicroActive] or false)) end
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return true
                         else
                             --Do we want to assist the shield if it isnt at full health?
@@ -5608,7 +5608,7 @@ function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTea
             if iClosestZoneWithShieldRef then
                 M28Orders.IssueTrackedMove(oACU, tMoveDestination, 5, false, 'RetrSh', false)
                 if bDebugMessages == true then LOG(sFunctionRef..': Will retreat ACU to the zone') end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             else
                 if bDebugMessages == true then LOG(sFunctionRef..': Considering if are any T2 plus shields nearby if vulnerable to novax, since since last novax tLZOrWZTeamData[M28Map.refiTimeOfNearbyEnemyNovax]='..GetGameTimeSeconds() - (tLZOrWZTeamData[M28Map.refiTimeOfNearbyEnemyNovax] or 0)..'; ACU health percent='..M28UnitInfo.GetUnitHealthPercent(oACU)..'; iPlateauOrZero='..iPlateauOrZero..'; Novax count='..M28Team.tTeamData[iTeam][M28Team.refiEnemyNovaxCount]) end
@@ -5649,7 +5649,7 @@ function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTea
                         if oShieldToAssist then
                             oACU[refoShieldRallyTarget] = oShieldToAssist
                             M28Orders.IssueTrackedGuard(oACU, oShieldToAssist, false, 'BkcupAsSh', false)
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return true
                         end
                     end
@@ -5657,14 +5657,14 @@ function ConsiderRunningToNearestShield(oACU, tLZOrWZData, tLZOrWZTeamData, iTea
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
 function ReturnACUToCoreBase(oACU, tLZOrWZData, tLZOrWZTeamData, aiBrain, iTeam, iPlateauOrZero, iLandOrWaterZone)
     local sFunctionRef = 'ReturnACUToCoreBase'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
     oACU[refiTimeLastWantedToRun] = GetGameTimeSeconds()
@@ -5986,14 +5986,14 @@ function ReturnACUToCoreBase(oACU, tLZOrWZData, tLZOrWZTeamData, aiBrain, iTeam,
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetBestTeleSnipeUnitTarget(oACU, iTeam)
     --Make sure we have a relatively recent target list since we are proceeding to teleport
     local sFunctionRef = 'GetBestTeleSnipeUnitTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     M28Team.RefreshPotentialTeleSnipeTargets(iTeam, 1)
     local oTargetWanted
@@ -6032,7 +6032,7 @@ function GetBestTeleSnipeUnitTarget(oACU, iTeam)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return oTargetWanted
 end
 
@@ -6043,7 +6043,7 @@ function GetBestLocationForTeleSnipeTarget(oACU, oSnipeTarget, iTeam, bJustCheck
 
     local sFunctionRef = 'GetBestLocationForTeleSnipeTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --We ahve a valid oSnipeTarget for oACU to teleport to and try and kill, now we want to refine the teleport destination, e.g. to avoid volatile units and PD
     local tBestTarget
@@ -6228,12 +6228,12 @@ function GetBestLocationForTeleSnipeTarget(oACU, oSnipeTarget, iTeam, bJustCheck
             UpdateBestTargetIfSafeLocationNearTargetUnit(oSnipeTarget, iTargetBuildingSize, math.min(iMaxDistFromTarget, iTargetBuildingSize + 4 * 4, (oACU[M28UnitInfo.refiDFRange] or 30) - 6), iMaxDPSWanted, iVolatileHealthLevel)
             if bDebugMessages == true then LOG(sFunctionRef..': Attempted to change target to avoid PD, tBestTarget after change='..repru(tBestTarget)) end
             if bJustCheckIfLocationWithLowPDThreat and tBestTarget then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             end
         else
             if bJustCheckIfLocationWithLowPDThreat then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             else
                 --avoid aoe on the target itself unless iti s a game ender with heavy shielding, or it doesnt matter if we die
@@ -6304,7 +6304,7 @@ function GetBestLocationForTeleSnipeTarget(oACU, oSnipeTarget, iTeam, bJustCheck
 
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, bJustCheckIfLocationWithLowPDThreat='..tostring(bJustCheckIfLocationWithLowPDThreat or false)..'; if this is true then will return false; tBestTarget='..repru(tBestTarget)) end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if bJustCheckIfLocationWithLowPDThreat then return false
     else return tBestTarget
     end
@@ -6315,7 +6315,7 @@ end
 function HaveTelesnipeAction(oACU, tLZOrWZData, tLZOrWZTeamData, aiBrain, iTeam, iPlateauOrZero, iLandOrWaterZone)
     local sFunctionRef = 'HaveTelesnipeAction'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bGivenACUOrder = false
 
@@ -6539,7 +6539,7 @@ function HaveTelesnipeAction(oACU, tLZOrWZData, tLZOrWZTeamData, aiBrain, iTeam,
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bGivenACUOrder
 end
 
@@ -6547,7 +6547,7 @@ function AssistBuildingUpgradeOrStorageConstruction(iPlateauOrZero, iLandOrWater
     --Looks for nearby upgrading mex, under construction mass storage, or factory, if there are any, and assists it, returning true if it finds something to assist
     local sFunctionRef = 'AssistBuildingUpgradeOrStorageConstruction'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     --Consider assisting experimental if approaching enemy threat and experimental is a land or air experimental
 
@@ -6622,7 +6622,7 @@ function RunFromEnemyTeleport(oACU, iTeam, tLZOrWZData)
     --Returns true if we have given an order to run from a nearby enemy teleport
     local sFunctionRef = 'RunFromEnemyTeleport'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftRecentEnemyTeleportDetails]) == false then
         --Are any teleport targets within 60 of us? If so then run in the opposite direction unless we are underwater or have a powerufl gun upgrade
         if bDebugMessages == true then LOG(sFunctionRef..': Checking if we need to run from enemy teleport') end
@@ -6681,19 +6681,19 @@ function RunFromEnemyTeleport(oACU, iTeam, tLZOrWZData)
                     --Make sure we dont dodge shots or do something that causes us to stop
                     M28Micro.TrackTemporaryUnitMicro(oACU, 1, nil, false)
                     if bDebugMessages == true then LOG(sFunctionRef..': Given ACU order to move away from enemy teleport, iAngleToRun='..iAngleToRun..'; tRunToLocation='..repru(tRunToLocation)) end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 end
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetACUOrder(aiBrain, oACU)
     local sFunctionRef = 'GetACUOrder'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -8130,14 +8130,14 @@ function GetACUOrder(aiBrain, oACU)
     if oACU[refbACUHasBeenGivenABuildOrderRecently] and not(M28Conditions.DoesACUHaveValidOrder(oACU)) and (M28Orders.bDontConsiderCombinedArmy or oACU.M28Active) then M28Engineer.ClearEngineerTracking(oACU) end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, does ACU have valid order='..tostring(M28Conditions.DoesACUHaveValidOrder(oACU))..'; reprs of last order='..reprs(oACU[M28Orders.reftiLastOrders])) end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DoWeStillWantToBeAggressiveWithACU(oACU)
     --Intended for early game mostly on smaller maps to make ACU more aggressive, or teamgames where we have 3+ ACUs alive
     local sFunctionRef = 'DoWeStillWantToBeAggressiveWithACU'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bStillBeAggressive = true
     local aiBrain = oACU:GetAIBrain()
@@ -8204,14 +8204,14 @@ function DoWeStillWantToBeAggressiveWithACU(oACU)
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bStillBeAggressive
 end
 
 function ManageACU(aiBrain, oACUOverride)
     local sFunctionRef = 'ManageACU'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     --First get our ACU
     local oACU = oACUOverride
     local iWaitCount = 0
@@ -8235,9 +8235,9 @@ function ManageACU(aiBrain, oACUOverride)
             break
         end
         iWaitCount = iWaitCount + 1
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         WaitTicks(1)
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if iWaitCount >= 360 then --No ACU after 6m, see if we have any SACU we could use instead
             iACUSearchCategory = iACUSearchCategory + categories.SUBCOMMANDER
             -- if iWaitCount >= 480 then
@@ -8255,9 +8255,9 @@ function ManageACU(aiBrain, oACUOverride)
         --Wait until ok for us to give orders
         if bDebugMessages == true then LOG(sFunctionRef..': Will wait until after 4.5s before giving ACU orders, gametime='..GetGameTimeSeconds()) end
         while (GetGameTimeSeconds() <= 4.5) do
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
 
         --Campaign specific - check if friendly units should gift to M28AI if near start of game (to avoid e.g. fletcher gating in on M5 and being gifted M28 player units)
@@ -8291,9 +8291,9 @@ function ManageACU(aiBrain, oACUOverride)
         end
 
         if aiBrain.HostileCampaignAI and tonumber(ScenarioInfo.Options.CmpAIDelay) > GetGameTimeSeconds() then
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(tonumber(ScenarioInfo.Options.CmpAIDelay) - GetGameTimeSeconds())
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
 
         --If this is an ACU then add to table of friendly ACUs, and set weapon prioritisation
@@ -8327,12 +8327,12 @@ function ManageACU(aiBrain, oACUOverride)
             oACU[refbTreatingAsACU] = true
 
             ForkThread(GetACUOrder, aiBrain, oACU)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 
@@ -8340,7 +8340,7 @@ function ConsiderIfACUNeedsEmergencySupport(iPlateauOrZero, iLandOrWaterZone, tL
     --Updates flag on the zone ACU is in to indicate it needs help from tanks (i.e. it's facing a ground based threat)
     local sFunctionRef = 'ConsiderIfACUNeedsEmergencySupport'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, iPlateauOrZero='..iPlateauOrZero..'; iLandOrWaterZone='..iLandOrWaterZone..'; Health percent='..M28UnitInfo.GetUnitHealthPercent(oACU)..'; Enemies in this or adjacent LZ='..tostring(tLZOrWZTeamData[M28Map.subrefbEnemiesInThisOrAdjacentLZ] or false)..'; Core bse='..tostring(tLZOrWZTeamData[M28Map.subrefLZbCoreBase] or false)) end
     if iPlateauOrZero > 0 and tLZOrWZTeamData[M28Map.subrefbEnemiesInThisOrAdjacentLZ] and M28UnitInfo.GetUnitHealthPercent(oACU) < 0.98 and (not(tLZOrWZTeamData[M28Map.subrefLZbCoreBase]) or ((tLZOrWZTeamData[M28Map.subrefLZThreatEnemyMobileDFTotal] or 0) >= 200 and GetGameTimeSeconds() - (oACU[M28UnitInfo.refiLastWeaponEvent] or 0) <= 10)) then
@@ -8391,7 +8391,7 @@ function ConsiderIfACUNeedsEmergencySupport(iPlateauOrZero, iLandOrWaterZone, tL
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, tLZOrWZTeamData[M28Map.refbACUInTrouble]='..tostring(tLZOrWZTeamData[M28Map.refbACUInTrouble] or false)..'; P'..iPlateauOrZero..'Z'..iLandOrWaterZone) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function GetValueIncreaseForACUInTrouble(iTeam)
@@ -8435,7 +8435,7 @@ end
 function CheckForNearbyMobileShieldToRequisition(oACU, tLZOrWZData, tLZOrWZTeamData, iTeam, iPlateauOrZero)
     local sFunctionRef = 'CheckForNearbyMobileShieldToRequisition'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     
     if not(M28UnitInfo.IsUnitValid(oACU[M28Land.refoAssignedMobileShield])) and iPlateauOrZero > 0 then
         oACU[M28Land.refoAssignedMobileShield] = nil
@@ -8490,7 +8490,7 @@ function CheckForNearbyMobileShieldToRequisition(oACU, tLZOrWZData, tLZOrWZTeamD
 
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 
@@ -8498,7 +8498,7 @@ function HaveActionForACUAsEngineer(oACU, tLZOrWZData, tLZOrWZTeamData, iPlateau
     --Intended where ACU has >=T2, returns true if we are giving the ACU a build order
     local sFunctionRef = 'HaveActionForACUAsEngineer'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -8632,14 +8632,14 @@ function HaveActionForACUAsEngineer(oACU, tLZOrWZData, tLZOrWZTeamData, iPlateau
 
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code for ACU owned by brain '..oACU:GetAIBrain().Nickname..'; oACU[refiBuildTech]='..(oACU[refiBuildTech] or 'nil')..', bGivenOrder='..tostring(bGivenOrder)..'; Time='..GetGameTimeSeconds()) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bGivenOrder
 end
 
 function HaveACUSnipeAction(oACU, iTeam, iPlateauOrZero, iLandOrWaterZone, tLZOrWZData, tLZOrWZTeamData)
     local sFunctionRef = 'HaveACUSnipeAction'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
     if M28Conditions.IsTableOfUnitsStillValid(M28Team.tTeamData[iTeam][M28Team.toActiveSnipeTargets]) and (oACU[M28UnitInfo.refiDFRange] or 0) >= 20 then
@@ -8665,14 +8665,14 @@ function HaveACUSnipeAction(oACU, iTeam, iPlateauOrZero, iLandOrWaterZone, tLZOr
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
 function ConsiderRunningToGETemplate(oACU, tLZOrWZData, tLZOrWZTeamData, iPlateauOrZero)
     local sFunctionRef = 'ConsiderRunningToGETemplate'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iTeam = oACU:GetAIBrain().M28Team
     --Do we want to run to GE template? only consider if enemy has multiple land exp, large air to ground threat, or we have built lots of experimentals
@@ -8827,7 +8827,7 @@ function ConsiderRunningToGETemplate(oACU, tLZOrWZData, tLZOrWZTeamData, iPlatea
                 if tPositionToBeCloserTo then
                     if bDebugMessages == true then LOG(sFunctionRef..': Will move to be inbetween shield and the arti being protected') end
                     M28Orders.IssueTrackedMove(oACU, tPositionToBeCloserTo, 3, false, 'RunToGEAr')
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 else
 
@@ -8836,11 +8836,11 @@ function ConsiderRunningToGETemplate(oACU, tLZOrWZData, tLZOrWZTeamData, iPlatea
                     if sUpgradeToGet and (bIgnoreOtherUpgradeConditions or (not(M28Conditions.HaveLowPower(oACU:GetAIBrain())) or oACU:GetAIBrain()[M28Economy.refbBuiltParagon]) and not(M28Team.tTeamData[oACU:GetAIBrain().M28Team][M28Team.subrefbTeamIsStallingMass]) and (not(M28Conditions.HaveLowMass(oACU:GetAIBrain())) or oACU:GetAIBrain()[M28Economy.refiGrossMassBaseIncome] >= 50)) then
                         M28Orders.IssueTrackedEnhancement(oACU, sUpgradeToGet, false, 'ACUUpLg')
                         if bDebugMessages == true then LOG(sFunctionRef..': Are under shield already but want to get an upgrade so will get upgrade') end
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         return true
                     elseif iClosestShield <= 3 or (oClosestShield.MyShield.GetHealth and oClosestShield.MyShield:GetHealth() >= 5000) then
                         if bDebugMessages == true then LOG(sFunctionRef..': Are under the shield already so will consider normal ACU logic') end
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         return false
                     end
                 end
@@ -8849,11 +8849,11 @@ function ConsiderRunningToGETemplate(oACU, tLZOrWZData, tLZOrWZTeamData, iPlatea
 
             M28Orders.IssueTrackedMove(oACU, oClosestShield:GetPosition(), 4, false, 'RunToGESh')
 
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -8863,7 +8863,7 @@ function HaveNearbyVulnerableEnemyACUToAttack(oACU, iTeam, tLZData, tLZTeamData,
 
     local sFunctionRef = 'HaveNearbyVulnerableEnemyACUToAttack'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bAttackNearestACU = false
     --Ignore if at core base (mainly for optimisation reasons)
@@ -8902,7 +8902,7 @@ function HaveNearbyVulnerableEnemyACUToAttack(oACU, iTeam, tLZData, tLZTeamData,
                     end
                     if not(bAreAdjacent) then
                         if M28Map.GetTravelDistanceBetweenLandZones(iPlateau, iStartLandZone, iTargetLandZone, true) > iDistThreshold then
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return false
                         else
                             if not(tLZData[M28Map.subrefLZPathingToOtherLZEntryRef][iTargetLandZone]) then
@@ -8928,7 +8928,7 @@ function HaveNearbyVulnerableEnemyACUToAttack(oACU, iTeam, tLZData, tLZTeamData,
                     if tAltLZTeamData[M28Map.subrefbDangerousEnemiesInThisLZ] then
                         if tAltLZTeamData[M28Map.subrefLZThreatEnemyBestMobileDFRange] >= oACU[M28UnitInfo.refiDFRange] or tAltLZTeamData[M28Map.subrefLZThreatEnemyBestStructureDFRange] >= oACU[M28UnitInfo.refiDFRange] then
                             if bDebugMessages == true then LOG(sFunctionRef..': Zone has enemies with at least as much range as us so wont attack ACU') end
-                            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                             return false
                         end
                     end
@@ -8965,7 +8965,7 @@ function HaveNearbyVulnerableEnemyACUToAttack(oACU, iTeam, tLZData, tLZTeamData,
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, bAttackNearestACU='..tostring(bAttackNearestACU)) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bAttackNearestACU
 end
 
@@ -8973,7 +8973,7 @@ function IsTargetSuitableSnipeTarget(oACU, oSnipeTarget, iOurACUPlateauOrZero, i
     --Returns true/false if the target is suitable for an all-in ACU attack, and if returns how close the unit is
     local sFunctionRef = 'IsTargetSuitableSnipeTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -9022,14 +9022,14 @@ function IsTargetSuitableSnipeTarget(oACU, oSnipeTarget, iOurACUPlateauOrZero, i
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, bIsSuitable='..tostring(bIsSuitable)..'; iClosestDist='..(iClosestDist or 'nil')) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bIsSuitable, iClosestDist
 end
 
 function DoesACUWantToSuicideIntoEnemyACU(oACU, iTeam, iPlateauOrZero, iLandOrWaterZone, tLZOrWZTeamData)
     local sFunctionRef = 'DoesACUWantToSuicideIntoEnemyACU'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -9217,7 +9217,7 @@ function DoesACUWantToSuicideIntoEnemyACU(oACU, iTeam, iPlateauOrZero, iLandOrWa
     end
 
     if bDebugMessages == true then LOG(sFunctionRef..': End of code, is oClosestEnemyACU valid='..tostring(M28UnitInfo.IsUnitValid(oClosestEnemyACU))) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if oClosestEnemyACU then return true
     elseif oACU[refbSupportFriendlyACUAttack] then oACU[refbSupportFriendlyACUAttack] = nil
     end
@@ -9226,7 +9226,7 @@ end
 function SuicideACUIntoSnipeTarget(oACU, oSnipeTarget)
     local sFunctionRef = 'SuicideACUIntoSnipeTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     oACU[refbACUSnipeModeActive] = true
     M28Micro.EnableUnitMicroUntilManuallyTurnOff(oACU, false)
@@ -9317,14 +9317,14 @@ function SuicideACUIntoSnipeTarget(oACU, oSnipeTarget)
                     end
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             if iTicksBetweenCycle >= 10 and iTicksBetweenCycle <= 11 then
                 WaitSeconds(1)
             else
                 WaitTicks(iTicksBetweenCycle)
             end
 
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             if bDebugMessages == true and M28UnitInfo.IsUnitValid(oACU) and M28UnitInfo.IsUnitValid(oSnipeTarget) then LOG(sFunctionRef..': About to start new loop at time='..GetGameTimeSeconds()..'; oACU owner='..oACU:GetAIBrain().Nickname..'; oSnipeTarget owner='..oSnipeTarget:GetAIBrain().Nickname) end
         else
             break
@@ -9335,21 +9335,21 @@ function SuicideACUIntoSnipeTarget(oACU, oSnipeTarget)
         oACU[M28UnitInfo.refbSpecialMicroActive] = false
         M28UnitInfo.SetUnitWeaponTargetPriorities(oACU, M28UnitInfo.refWeaponPriorityACU, false)
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DoesACUOnlyWantToSuicideIfInExplosionRange(oACU, tLZOrWZTeamData, iTeam, oOptionalSnipeTarget, iOptionalHealthAdvantageAtStart)
     local sFunctionRef = 'DoesACUOnlyWantToSuicideIfInExplosionRange'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iACUHealth = M28UnitInfo.GetUnitCurHealthAndShield(oACU)
     if bDebugMessages == true then LOG(sFunctionRef..': iACUHealth='..iACUHealth..'; Target health='..M28UnitInfo.GetUnitCurHealthAndShield(oOptionalSnipeTarget)..'; iHealthAdvantageAtStart='..iOptionalHealthAdvantageAtStart) end
     if iACUHealth >= 8000 then
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return false
     elseif iACUHealth <= 3000 then
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return true
     else
         if oOptionalSnipeTarget and iOptionalHealthAdvantageAtStart then
@@ -9359,7 +9359,7 @@ function DoesACUOnlyWantToSuicideIfInExplosionRange(oACU, tLZOrWZTeamData, iTeam
             if iCurHealthAdvantage < -500 and iTargetHealth > 3000 and iCurHealthAdvantage - iOptionalHealthAdvantageAtStart < -1000 then
                 --The situation has got significantly worse from when we first decided to try and suicide into them
                 if bDebugMessages == true then LOG(sFunctionRef..': Will return true') end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             end
         end
@@ -9377,21 +9377,21 @@ function DoesACUOnlyWantToSuicideIfInExplosionRange(oACU, tLZOrWZTeamData, iTeam
         end
         if bDebugMessages == true then LOG(sFunctionRef..': iEnemyT2PDInOurRange (includes t1 pd if we lack gun)='..iEnemyT2PDInOurRange) end
         if iEnemyT2PDInOurRange == 0 then
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return false
         elseif iEnemyT2PDInOurRange >= 4 then
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         elseif iACUHealth > 3000 + 1500 * iEnemyT2PDInOurRange then
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return false
         else
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             return true
         end
 
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function UpdateUnitUpgradeCountTrackingIfNotSet(oUnit)
@@ -9411,11 +9411,11 @@ end
 function ACUExpectedToDieBeforeCompletingUpgrade(oACU)
     local sFunctionRef = 'ACUExpectedToDieBeforeCompletingUpgrade'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if M28Utilities.IsTableEmpty(oACU[reftiUpgradingHealthData]) or not(oACU[refiHealthWhenStartedUpgrade]) or not(oACU[M28UnitInfo.refsLastEnhancementStarted]) then
         if bDebugMessages == true then LOG(sFunctionRef..': Lack data so returning false') end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         return false --redundancy
     else
         local iTotalRecordedCycles = table.getn(oACU[reftiUpgradingHealthData])
@@ -9443,7 +9443,7 @@ function ACUExpectedToDieBeforeCompletingUpgrade(oACU)
                 if bDebugMessages == true then LOG(sFunctionRef..': iHealthLossPerCycle='..iHealthLossPerCycle..'; iTimeToCompleteUpgrade='..iTimeToCompleteUpgrade..'; oACU[reftiUpgradingHealthData][iTotalRecordedCycles]='..oACU[reftiUpgradingHealthData][iTotalRecordedCycles]..'; Health at record 1='..oACU[reftiUpgradingHealthData][1]) end
                 if iHealthLossPerCycle * (iTimeToCompleteUpgrade + math.min(30, iTimeToCompleteUpgrade * 0.2)) >= oACU[reftiUpgradingHealthData][iTotalRecordedCycles] then
                     if bDebugMessages == true then LOG(sFunctionRef..': We think we will die or come close so want to abort') end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 end
             end
@@ -9452,7 +9452,7 @@ function ACUExpectedToDieBeforeCompletingUpgrade(oACU)
 
     end
     if bDebugMessages == true then LOG(sFunctionRef..': We dont expect to die before completing the upgrade') end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -9469,7 +9469,7 @@ end
 function RecordCommonACUTarget(oOurACU, oClosestFriendlyACU, oClosestEnemyACU, bJustRecordForOurACU)
     local sFunctionRef = 'RecordCommonACUTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local iEntryRef
     if M28Utilities.IsTableEmpty(oOurACU[reftCommonACUTarget]) == false then
@@ -9510,13 +9510,13 @@ function RecordCommonACUTarget(oOurACU, oClosestFriendlyACU, oClosestEnemyACU, b
         oClosestEnemyACU[reftCommonACUTarget][iEntryRef][subrefiTimeLastRecorded] = GetGameTimeSeconds()
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Finished recording, oClosestFriendlyACU owner='..oClosestFriendlyACU:GetAIBrain().Nickname..'; oClosestEnemyACU owner='..oClosestEnemyACU:GetAIBrain().Nickname..'; Time='..GetGameTimeSeconds()) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function HaveRecentCommonACUTarget(oOurACU)
     local sFunctionRef = 'RecordCommonACUTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, is reftCommonACUTarget empty='..tostring(M28Utilities.IsTableEmpty(oOurACU[reftCommonACUTarget]))..'; Time='..GetGameTimeSeconds()) end
     if oOurACU[reftCommonACUTarget] and M28Utilities.IsTableEmpty(oOurACU[reftCommonACUTarget]) == false then
@@ -9526,7 +9526,7 @@ function HaveRecentCommonACUTarget(oOurACU)
             iCurCommonTargetTime = GetGameTimeSeconds() - (tSubtable[subrefiTimeLastRecorded] or 0)
             if bDebugMessages == true then LOG(sFunctionRef..': Considering iExistingEntry='..iExistingEntry..'; iCurCommonTargetTime='..iCurCommonTargetTime) end
             if iCurCommonTargetTime <= 10 and not(tSubtable[subrefoSecondEnemyACU]) and M28UnitInfo.IsUnitValid(tSubtable[subrefoFriendlyACU]) then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             elseif iCurCommonTargetTime < iLastCommonTargetTime then iLastCommonTargetTime = iCurCommonTargetTime
             end
@@ -9537,13 +9537,13 @@ function HaveRecentCommonACUTarget(oOurACU)
             oOurACU[reftCommonACUTarget] = nil
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 function IsEnemyACUBeingTargetedByMultipleOfOurACUs(oEnemyACU, iTeam)
     local sFunctionRef = 'RecordCommonACUTarget'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, is reftCommonACUTarget empty='..tostring(M28Utilities.IsTableEmpty(oEnemyACU[reftCommonACUTarget]))..'; Time='..GetGameTimeSeconds()) end
     if oEnemyACU[reftCommonACUTarget] and M28Utilities.IsTableEmpty(oEnemyACU[reftCommonACUTarget]) == false then
@@ -9553,7 +9553,7 @@ function IsEnemyACUBeingTargetedByMultipleOfOurACUs(oEnemyACU, iTeam)
             iCurCommonTargetTime = GetGameTimeSeconds() - (tSubtable[subrefiTimeLastRecorded] or 0)
             if bDebugMessages == true then LOG(sFunctionRef..': Considering iExistingEntry='..iExistingEntry..'; iCurCommonTargetTime='..iCurCommonTargetTime) end
             if iCurCommonTargetTime <= 10 and M28UnitInfo.IsUnitValid(tSubtable[subrefoSecondEnemyACU]) and tSubtable[subrefoSecondEnemyACU]:GetAIBrain().M28Team == iTeam and M28UnitInfo.IsUnitValid(tSubtable[subrefoEnemyACU]) then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return true
             elseif iCurCommonTargetTime < iLastCommonTargetTime then iLastCommonTargetTime = iCurCommonTargetTime
             end
@@ -9564,7 +9564,7 @@ function IsEnemyACUBeingTargetedByMultipleOfOurACUs(oEnemyACU, iTeam)
             oEnemyACU[reftCommonACUTarget] = nil
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return false
 end
 
@@ -9573,7 +9573,7 @@ function ACUStuckAndGivenIntermediateMovePoint(oACU, tMovePoint)
 
     local sFunctionRef = 'ACUStuckAndGivenIntermediateMovePoint'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Considering if ACU is stuck, Last order subrefiOrderType='..(oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefiOrderType] or 'nil')..'; M28Orders.refiOrderIssueMove='..M28Orders.refiOrderIssueMove..'; refbSpecialMicroActive='..tostring(oACU[M28UnitInfo.refbSpecialMicroActive] or false)..'; Speed='..M28UnitInfo.GetUnitSpeed(oACU)..'; ACU owned by '..oACU:GetAIBrain().Nickname..'; Time='..GetGameTimeSeconds()) end
     if (oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefiOrderType] or M28Orders.refiOrderIssueMove) == M28Orders.refiOrderIssueMove and not(oACU[M28UnitInfo.refbSpecialMicroActive]) and M28UnitInfo.GetUnitSpeed(oACU) < 0.1 then
@@ -9616,7 +9616,7 @@ function ACUStuckAndGivenIntermediateMovePoint(oACU, tMovePoint)
                         LOG(sFunctionRef..': Given ACU temporary move order towards ultimate destination, oACU[M28UnitInfo.refbSpecialMicroActive]='..tostring(oACU[M28UnitInfo.refbSpecialMicroActive] or false))
                         M28Utilities.DrawLocation(tNewMovePoint)
                     end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     return true
                 else
                     oACU[refiACUStuckCount] = (oACU[refiACUStuckCount] or 0) + 1
@@ -9627,5 +9627,5 @@ function ACUStuckAndGivenIntermediateMovePoint(oACU, tMovePoint)
         end
 
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)--]]
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end--]]
 end

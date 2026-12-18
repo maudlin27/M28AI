@@ -299,6 +299,7 @@ function IsTableEmpty(tTable, bEmptyIfNonTableWithValue, iOptionalCycleCount)
         else
             for i1, v1 in pairs(tTable) do
                 if iOptionalCycleCount and iOptionalCycleCount >= 5 then return false --If table has this many entries then assume it isnt empty
+                elseif not(type(v1) == "table") then return false --A value that isn't a table makes this table non-empty (the same answer the call below would give, without the call)
                 elseif IsTableEmpty(v1, false, (iOptionalCycleCount or 0) + 1) == false then return false end
             end
             return true
@@ -546,7 +547,7 @@ function GetNearestUnit(tUnits, tCurPos, bUseActualTravelDistance, sPathingToUse
 
     local sFunctionRef = 'GetNearestUnit'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     local iMinDist = 1000000
     local iCurDist
     local iNearestUnit
@@ -570,7 +571,7 @@ function GetNearestUnit(tUnits, tCurPos, bUseActualTravelDistance, sPathingToUse
         else LOG('Nearest unit ID='..tUnits[iNearestUnit].UnitId)
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if iNearestUnit then
         if bAlsoReturnDistance then
             return tUnits[iNearestUnit], iMinDist
@@ -891,7 +892,7 @@ function ForkedDelayedChangedVariable(oVariableOwner, sVariableName, vVariableVa
     local sFunctionRef = 'ForkedDelayedChangedVariable'
 
     WaitSeconds(iDelayInSeconds)
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if oVariableOwner then
         local bReset = true
         if sOptionalOwnerConditionRef then
@@ -907,7 +908,7 @@ function ForkedDelayedChangedVariable(oVariableOwner, sVariableName, vVariableVa
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DelayChangeVariable(oVariableOwner, sVariableName, vVariableValue, iDelayInSeconds, sOptionalOwnerConditionRef, iMustBeLessThanThisTimeValue, iMustBeMoreThanThisTimeValue, vMustNotEqualThisValue, bChangeByVariableValue)

@@ -10,6 +10,7 @@ local M28Utilities = import('/mods/M28AI/lua/AI/M28Utilities.lua')
 --Profiling variables
 bGlobalDebugOverride = false --will turn debugmessages to true for all functions (where has been enabled)
 bFunctionCallDebugOverride = false --use to turn on logs for when functions are entered or exited
+bProfilerCallsActive = (M28Config.M28RunProfiling or bGlobalDebugOverride or bFunctionCallDebugOverride) and true or false --Profiler calls are skipped at the call site while this is false; set it to true wherever profiling or the debug overrides above are turned on during a game
 bActiveProfiler = false --true if profiler is running
 refiLastSystemTimeRecorded = 'M28ProfilerLastSystemTime' --Used for simple profiler to just measure how long something is taking without all the logs
 GamePerformanceTrackerIsActive = false --set to true later if have active thread running the 'time taken by unit count and gametime' profiling logic used for cpu performance tourney
@@ -51,6 +52,7 @@ bActiveMemoryProfiler = false
 
 function FunctionProfiler(sFunctionRef, sStartOrEndRef)
     --sStartOrEndRef: refProfilerStart or refProfilerEnd (0 or 1)
+    if not(M28Config.M28RunProfiling or bGlobalDebugOverride or bFunctionCallDebugOverride) then return end --Everything below needs one of these, and this runs on every function entry and exit
     local bDebugMessages = false if bGlobalDebugOverride == true or bFunctionCallDebugOverride then   bDebugMessages = true end
     if bDebugMessages == true then LOG('FunctionProfiler: Function '..sFunctionRef..'; sStartOrEndRef='..sStartOrEndRef) end
     if M28Config.M28RunProfiling then
@@ -151,6 +153,7 @@ end
 function ProfilerActualTimePerTick()
     if M28Config.M28RunProfiling and not(bActiveProfiler) then
         bActiveProfiler = true
+        bProfilerCallsActive = true --In case profiling was turned on part way through the game
         local iGameTimeInTicks
         local iPrevGameTime = 0
         local iSystemTime = 0
