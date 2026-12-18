@@ -32,7 +32,7 @@ function GetDirectFireWeaponPosition(oFiringUnit)
     --for ACU, returns this for the overcharge weapon
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetDirectFireWeaponPosition'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local oBPFiringUnit = oFiringUnit:GetBlueprint()
     local tShotStartPosition
@@ -79,7 +79,7 @@ function GetDirectFireWeaponPosition(oFiringUnit)
         tShotStartPosition = oFiringUnit:GetPosition()
     end
     if bDebugMessages == true then LOG(sFunctionRef..': end of code, tShotStartPosition='..repru(tShotStartPosition)..'; Surface height at this position='..GetSurfaceHeight(tShotStartPosition[1], tShotStartPosition[3])) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return tShotStartPosition
 end
 
@@ -94,7 +94,7 @@ function IsLineBlocked(aiBrain, tShotStartPosition, tShotEndPosition, iAOE, bRet
 
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'IsLineBlocked'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bShotIsBlocked = false
     local iFlatDistance = M28Utilities.GetDistanceBetweenPositions(tShotStartPosition, tShotEndPosition)
@@ -123,7 +123,7 @@ function IsLineBlocked(aiBrain, tShotStartPosition, tShotEndPosition, iAOE, bRet
                     end
                     bShotIsBlocked = true
                     if bReturnDistanceThatBlocked then
-                        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                         return iPointToTarget
                     end
 
@@ -139,7 +139,7 @@ function IsLineBlocked(aiBrain, tShotStartPosition, tShotEndPosition, iAOE, bRet
         end
     else bShotIsBlocked = false
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if bReturnDistanceThatBlocked and not(bShotIsBlocked) then return M28Utilities.GetDistanceBetweenPositions(tShotStartPosition, tShotEndPosition) + 1
     else
         return bShotIsBlocked
@@ -151,7 +151,7 @@ function IsShotBlocked(oFiringUnit, oTargetUnit, bAntiNavyAttack, tAltMoveFirstT
     --intended for direct fire units only
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'IsShotBlocked'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     local bShotIsBlocked = false
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oFiringUnit='..oFiringUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oFiringUnit)..'; oTargetUnit='..oTargetUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oTargetUnit)..'; refiDFAOE='..(oFiringUnit[M28UnitInfo.refiDFAOE] or 'nil')..'; tAltMoveFirstToFirePosition='..repru(tAltMoveFirstToFirePosition)) end
@@ -261,14 +261,14 @@ function IsShotBlocked(oFiringUnit, oTargetUnit, bAntiNavyAttack, tAltMoveFirstT
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return bShotIsBlocked
 end
 
 function IsTargetUnderShield(aiBrain, oTarget, iIgnoreShieldsWithLessThanThisCurHealth, bReturnShieldHealthInstead, bIgnoreMobileShields, bTreatPartCompleteAsComplete, bCumulativeShieldHealth, bReturnShieldsCovringTargetInstead)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'IsTargetUnderShield'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     --Determines if target is under a shield
     --bCumulativeShieldHealth - if this is true, then will treat as being under a shield if all shields combined have health of at least iIgnoreShieldsWithLessThanThisCurHealth
 
@@ -285,7 +285,7 @@ function IsTargetUnderShield(aiBrain, oTarget, iIgnoreShieldsWithLessThanThisCur
             if bTreatPartCompleteAsComplete then iRef = iRef + 13 end
             if bCumulativeShieldHealth then iRef = iRef + 29 end
             if GetGameTimeSeconds() - (oTarget[reftiTimeOfLastShieldCheck][iRef] or -100) <= 0.9 then
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 return oTarget[reftbLastShieldCheckResult][iRef]
             end
         end
@@ -416,7 +416,7 @@ function IsTargetUnderShield(aiBrain, oTarget, iIgnoreShieldsWithLessThanThisCur
         else
             if bDebugMessages == true then LOG(sFunctionRef..': tNearbyShields is empty') end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         if bReturnShieldHealthInstead then
             return (iTotalShieldCurHealth or 0), (iTotalShieldMaxHealth or 0)
         elseif bReturnShieldsCovringTargetInstead then  return tShieldsCoveringTarget
@@ -435,7 +435,7 @@ function GetDamageFromOvercharge(aiBrain, oTargetUnit, iAOE, iDamage, bTargetWal
     --Originally copied from the 'getdamagefrombomb' function, but adjusted since OC doesnt deal full damage to ACU or structures
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetDamageFromOvercharge'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
     local iTotalDamage = 0
@@ -493,7 +493,7 @@ function GetDamageFromOvercharge(aiBrain, oTargetUnit, iAOE, iDamage, bTargetWal
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Finished going through units in the aoe, iTotalDamage in mass='..iTotalDamage..'; iAOE='..iAOE..'; iDamage='..iDamage) end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return iTotalDamage, iKillsExpected
 end
 
@@ -512,7 +512,7 @@ function GetDamageFromBomb(aiBrain, tBaseLocation, iAOE, iDamage, iFriendlyUnitD
 
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetDamageFromBomb'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -878,7 +878,7 @@ function GetDamageFromBomb(aiBrain, tBaseLocation, iAOE, iDamage, iFriendlyUnitD
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Finished going through units in the aoe, iTotalDamage in mass='..iTotalDamage..'; tBaseLocation='..repru(tBaseLocation)..'; iAOE='..iAOE..'; iDamage='..iDamage) end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return iTotalDamage
 end
 
@@ -890,7 +890,7 @@ function GetBestAOETarget(aiBrain, tBaseLocation, iAOE, iDamage, bOptionalCheckF
     --iOptionalShieldReductionFactor - instead of igivng shielded targets 0 value this assigns this % of value
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'GetBestAOETarget'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': About to find the best target for bomb, tBaseLocation='..repru(tBaseLocation)..'; iAOE='..(iAOE or 'nil')..'; iDamage='..(iDamage or 'nil')..'; bOptionalCheckForSMD='..tostring(bOptionalCheckForSMD or false)..'; iOptionalTimeSMDNeedsToHaveBeenBuiltFor='..(iOptionalTimeSMDNeedsToHaveBeenBuiltFor or 'nil')..'; iFriendlyUnitAOEFactor='..(iFriendlyUnitAOEFactor or 'nil')..'; iOptionalMaxDistanceCheckOptions='..(iOptionalMaxDistanceCheckOptions or 'nil')..'; iMobileValueOverrideFactorWithin75Percent='..(iMobileValueOverrideFactorWithin75Percent or 'nil')..'; iOptionalShieldReductionFactor='..(iOptionalShieldReductionFactor or 'nil')..'; iOptionalReclaimFactor='..(iOptionalReclaimFactor or 'nil')) end
 
@@ -936,6 +936,6 @@ function GetBestAOETarget(aiBrain, tBaseLocation, iAOE, iDamage, bOptionalCheckF
         LOG(sFunctionRef..': Best target for bomb='..repru(tBestTarget)..'; iMaxTargetDamage='..iMaxTargetDamage)
         M28Utilities.DrawLocation(tBestTarget)
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     return tBestTarget, iMaxTargetDamage
 end

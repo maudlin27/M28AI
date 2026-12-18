@@ -99,7 +99,7 @@ end
 function OtherSteamCompatibilityInformation()
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'OtherSteamCompatibilityInformation'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, bUpdatedOtherSteamInfo='..tostring(bUpdatedOtherSteamInfo)) end
     if not(bUpdatedOtherSteamInfo) then
@@ -138,7 +138,7 @@ function OtherSteamCompatibilityInformation()
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function UpdateUnitCategories()
