@@ -153,6 +153,7 @@ end
 function ProfilerActualTimePerTick()
     if M28Config.M28RunProfiling and not(bActiveProfiler) then
         bActiveProfiler = true
+        bProfilerCallsActive = true --In case profiling was turned on part way through the game
         local iGameTimeInTicks
         local iPrevGameTime = 0
         local iSystemTime = 0
