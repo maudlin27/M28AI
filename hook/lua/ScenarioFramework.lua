@@ -20,10 +20,10 @@ function ForkedPlayableAreaChange(rect, voFlag)
         local M28Profiler = import('/mods/M28AI/lua/AI/M28Profiler.lua')
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'ForkedPlayableAreaChange'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': rect='..repru(rect)..'; voFlag='..reprs(voFlag)) end
         ForkThread(import('/mods/M28AI/lua/AI/M28Events.lua').OnPlayableAreaChange, rect, voFlag)
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bProfilerCallsActive then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
