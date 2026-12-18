@@ -123,7 +123,7 @@ function GetNearestWaterRallyPoint(tWZData, iTeam, iPond, iWaterZone)
             if M28Utilities.IsTableEmpty(tFriendlyFactories) == false then
                 local tMoveInDirection = M28Utilities.MoveInDirection(tFriendlyFactories[1]:GetPosition(), M28Utilities.GetAngleFromAToB(tFriendlyFactories[1]:GetPosition(), tRallyWZData[M28Map.subrefMidpoint]), 8, true, false, true)
                 if bDebugMessages == true then LOG(sFunctionRef..': Want to move towards rally if possible, tMoveInDirection='..repru(tMoveInDirection)..'; Is this in playable area='..tostring(M28Conditions.IsLocationInPlayableArea(tMoveInDirection))) end
-                if M28Utilities.IsTableEmpty(tMoveInDirection) and M28Conditions.IsLocationInPlayableArea(tMoveInDirection) then
+                if M28Utilities.IsTableEmpty(tMoveInDirection) == false and M28Conditions.IsLocationInPlayableArea(tMoveInDirection) then
                     return tMoveInDirection
                 else
                     if bDebugMessages == true then LOG(sFunctionRef..': Couldnt find valid location to move towards so will just go with midpoint') end
