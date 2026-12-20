@@ -6823,7 +6823,7 @@ function UpgradeShieldsCoveringSMD(iTeam)
                     if M28Conditions.IsTableOfUnitsStillValid(oSMD[reftoShieldsProvidingCoverage]) then
                         for iShield, oShield in oSMD[reftoShieldsProvidingCoverage] do
                             if not(oShield.EntityId) or not(toUpgradingShieldsByEntityId[oShield.EntityId]) then
-                                if EntityCategoryContains(categories.TECH2, oShield.UnitId) and not((oShield:GetBlueprint().General.UpgradesTo or '') == '') then
+                                if EntityCategoryContains(categories.TECH2, oShield.UnitId) and oShield:GetBlueprint().General.UpgradesTo then
                                     if not(oShield:IsUnitState('Upgrading')) then --Will recheck this and similar in the logic to upgrade unit
                                         toUpgradingShieldsByEntityId[oShield.EntityId] = true
                                         M28Economy.UpgradeUnit(oShield)

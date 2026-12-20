@@ -100,7 +100,6 @@ function UpgradeUnit(oUnitToUpgrade, bUpdateUpgradeTracker, iOptionalWait)
         if not(sUpgradeID) and not(oUnitToUpgrade[refbTriedIgnoringCanBuildForUpgrade]) then
             oUnitToUpgrade[refbTriedIgnoringCanBuildForUpgrade] = true
             sUpgradeID = oUnitToUpgrade:GetBlueprint().General.UpgradesTo
-            if sUpgradeID == '' then sUpgradeID = nil end
         end
 
         if sUpgradeID and M28UnitInfo.IsUnitValid(oUnitToUpgrade) then
@@ -185,7 +184,6 @@ function UpgradeUnit(oUnitToUpgrade, bUpdateUpgradeTracker, iOptionalWait)
         else
             --Dont have an upgrade ID; if the unit has an UpgradesTo value in the blueprint and that unit is restricted, then dont show an error
             local sExpectedUpgradeID = oUnitToUpgrade:GetBlueprint().General.UpgradesTo
-            if sExpectedUpgradeID == '' then sExpectedUpgradeID = nil end
             if sExpectedUpgradeID and M28UnitInfo.IsUnitRestricted(sExpectedUpgradeID, oUnitToUpgrade:GetAIBrain():GetArmyIndex()) then
                 --Restricted e.g. due to campaign or other settings
             elseif not(M28Map.bIsCampaignMap) then --on campaign had issue where could have t3 HQs but not be allowed to upgrade t2 support factory to t3, so have disabled error message on all campaign maps
