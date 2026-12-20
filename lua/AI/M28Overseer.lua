@@ -2114,7 +2114,7 @@ function ConsiderSpecialCampaignObjectives(Type, Complete, Title, Description, A
             LOG(sFunctionRef..': FA M1 check, is ScenarioInfo.M1ObjectiveShield nil='..tostring(ScenarioInfo.M1ObjectiveShield == nil)..'; .UnitId='..(ScenarioInfo.M1ObjectiveShield.UnitId or 'nil'))
         end
         --UEF M1 - Air fac upgrading breaks the mission
-        if ScenarioInfo.AirFactory.UnitId and not(ScenarioInfo.AirFactory[M28UnitInfo.refbObjectiveUnit]) and ScenarioInfo.AirFactory:GetBlueprint().General.UpgradesTo and ScenarioInfo.AirFactory:GetAIBrain().M28AI then
+        if ScenarioInfo.AirFactory.UnitId and not(ScenarioInfo.AirFactory[M28UnitInfo.refbObjectiveUnit]) and ScenarioInfo.AirFactory:GetBlueprint().General.UpgradesTo and not(cenarioInfo.AirFactory:GetBlueprint().General.UpgradesTo == '') and ScenarioInfo.AirFactory:GetAIBrain().M28AI then
             if bDebugMessages == true then LOG(sFunctionRef..': Flagging not to upgrade unit '..ScenarioInfo.AirFactory.UnitId..M28UnitInfo.GetUnitLifetimeCount(ScenarioInfo.AirFactory.UnitId)..' as it may be an objective unit') end
             ScenarioInfo.AirFactory[M28UnitInfo.refbObjectiveUnit] = true
         end
