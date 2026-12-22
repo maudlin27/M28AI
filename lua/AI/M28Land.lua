@@ -899,7 +899,7 @@ function RunFromEnemy(oUnitToRun, oEnemy, iTeam, iPlateau, iDistanceToRun)
     end
     local bCurPositionValid = IsPositionValid(tPotentialRunPosition)
     local bNextPositionValid = IsPositionValid(tNextRunPosition)
-    if bDebugMessages == true then LOG(sFunctionRef..': bCurPositionValid='..tostring(bCurPositionValid)..'; bNextPositionValid='..tostring(bNextPositionValid)) end
+    if bDebugMessages == true then LOG(sFunctionRef..': oUnitToRun='..oUnitToRun.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnitToRun)..'; bCurPositionValid='..tostring(bCurPositionValid)..'; bNextPositionValid='..tostring(bNextPositionValid)..'; SpecialMicroActive='..tostring(oUnitToRun[M28UnitInfo.refbSpecialMicroActive] or false)..'; refbLowerPriorityMicroActive='..tostring(oUnitToRun[M28UnitInfo.refbLowerPriorityMicroActive] or false)) end
     if not(bCurPositionValid) or not(bNextPositionValid) then
         --Consider running slightly towards the nearest rally point
         if bDebugMessages == true then LOG(sFunctionRef..': Dont have a valid run position so will try and run to the rally point instead') end
@@ -950,9 +950,8 @@ function RunFromEnemy(oUnitToRun, oEnemy, iTeam, iPlateau, iDistanceToRun)
         end
     end
 
-
-
-    M28Orders.IssueTrackedMove(oUnitToRun, tPotentialRunPosition, math.min(8, iDistanceToRun * 0.25), false, 'RunE'..oEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oEnemy))
+    --        IssueTrackedMove(oUnit, tOrderPosition,               iDistanceToReissueOrder, bAddToExistingQueue, sOptionalOrderDesc, bOverrideMicroOrder)
+    M28Orders.IssueTrackedMove(oUnitToRun, tPotentialRunPosition, math.min(8, iDistanceToRun * 0.25), false, 'RunE'..oEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oEnemy), oUnitToRun[M28UnitInfo.refbLowerPriorityMicroActive])
     if bDebugMessages == true then LOG(sFunctionRef..': Just tried to give move order for oUnitToRun='..oUnitToRun.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnitToRun)..' from cur position '..repru(oUnitToRun:GetPosition())..' to position '..repru(tPotentialRunPosition)..' due to enemy '..(oEnemy.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oEnemy) or 'nil')..' which is at last known position '..repru(oEnemy[M28UnitInfo.reftLastKnownPositionByTeam][iTeam])..'; iDistanceToRun='..(iDistanceToRun or 'nil')..'; Angle to run location='..M28Utilities.GetAngleFromAToB(oUnitToRun:GetPosition(), tPotentialRunPosition)..'; Angle from unit ot enemy='..M28Utilities.GetAngleFromAToB(oUnitToRun:GetPosition(), oEnemy:GetPosition())..'; Actual last order position='..repru(oUnitToRun[M28Orders.reftiLastOrders][oUnitToRun[M28Orders.refiOrderCount]][M28Orders.subreftOrderPosition])..'; Unit order count='..(oUnitToRun[M28Orders.refiOrderCount] or 'nil')..'; GameTime='..GetGameTimeSeconds()) end
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
 end
@@ -1177,13 +1176,13 @@ function ManageLandZoneScouts(tLZData, tLZTeamData, iTeam, iPlateau, iLandZone, 
                                                 --If unit is immobile then reduce its range effective distance slightly as we will be much more aggressive in such a scenario
                                                 if bEnemyIsImmobile then iCurDist = iCurDist - iImmobileDistAdjust end
                                             end
-                                            if bDebugMessages == true then LOG(sFunctionRef..': iCurDist after adjusting for range='..iCurDist) end
+                                            if bDebugMessages == true then LOG(sFunctionRef..': iCurDist after adjusting for range='..iCurDist..'; Enemy DF range='..(oUnit[M28UnitInfo.refiDFRange] or 'nil')..'; oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)) end
                                             if iCurDist < iClosestDangerousEnemy and (oUnit[M28UnitInfo.refiDFRange] or 0) > 0 and not(EntityCategoryContains(M28UnitInfo.refCategoryLandScout * categories.TECH3 - categories.SERAPHIM, oUnit.UnitId))  then
                                                 oClosestDangerousEnemy = oUnit
                                                 iClosestDangerousEnemy = iCurDist
                                                 bClosestDangerousEnemyIsImmobile = bEnemyIsImmobile
                                             end
-                                            if iCurDist <= iCurUnitRunThreshold then
+                                            if iCurDist <= iCurUnitRunThreshold and (iClosestDangerousEnemy <= iCurUnitRunThreshold or iCurDist <= 10 or not(EntityCategoryContains(M28UnitInfo.refCategoryEngineer, oUnit.UnitId))) then
                                                 oEnemyToRunFrom = oUnit
                                                 if bConsiderAttacking and iCurDist >= 4 and EntityCategoryContains(M28UnitInfo.refCategoryEngineer, oUnit.UnitId) and iClosestDangerousEnemy > iCurUnitRunThreshold then
                                                     if bDebugMessages == true then LOG(sFunctionRef..': Decent dist until we are in range of engineer so will look to stand almost still instead of retreating') end
@@ -1195,10 +1194,15 @@ function ManageLandZoneScouts(tLZData, tLZTeamData, iTeam, iPlateau, iLandZone, 
                                                 if not(bConsiderAttacking) or (iClosestDangerousEnemy < iCurUnitRunThreshold and not(bClosestDangerousEnemyIsImmobile)) then break end
                                             else
                                                 --Adjust run threshold if enemy unit is moving, and facing towards us
-                                                if iCurDist - 2 <= iCurUnitRunThreshold and oUnit:IsUnitState('Moving') and M28Utilities.GetAngleDifference(M28UnitInfo.GetUnitFacingAngle(oUnit), M28Utilities.GetAngleFromAToB(oUnit:GetPosition(), oScout:GetPosition())) <= 15 then
+                                                if iCurDist - 2 <= iCurUnitRunThreshold and (oUnit[M28UnitInfo.refiCombatRange] or 0) > 0 and oUnit:IsUnitState('Moving') and M28Utilities.GetAngleDifference(M28UnitInfo.GetUnitFacingAngle(oUnit), M28Utilities.GetAngleFromAToB(oUnit:GetPosition(), oScout:GetPosition())) <= 15 then
                                                     oEnemyToRunFrom = oUnit
                                                     bStandAlmostStill = false
-                                                    if bDebugMessages == true then LOG(sFunctionRef..': Want to run as unit is facing us and still relatively close, unit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' so will stop searching') end
+                                                    if bDebugMessages == true then LOG(sFunctionRef..': Want to run from closest enemy as unit is facing us and still relatively close, unit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' so will stop searching') end
+                                                    if not(bConsiderAttacking) or iClosestDangerousEnemy < iCurUnitRunThreshold then break end
+                                                elseif iClosestDangerousEnemy - 2 <= iCurUnitRunThreshold and not(oClosestDangerousEnemy == oUnit) and (oClosestDangerousEnemy[M28UnitInfo.refiCombatRange] or 0) > 0 and oClosestDangerousEnemy:IsUnitState('Moving') and M28Utilities.GetAngleDifference(M28UnitInfo.GetUnitFacingAngle(oClosestDangerousEnemy), M28Utilities.GetAngleFromAToB(oClosestDangerousEnemy:GetPosition(), oScout:GetPosition())) <= 15 then
+                                                    oEnemyToRunFrom = oUnit
+                                                    bStandAlmostStill = false
+                                                    if bDebugMessages == true then LOG(sFunctionRef..': Want to run from closest dangerous enemy as unit is facing us and still relatively close, unit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' so will stop searching') end
                                                     if not(bConsiderAttacking) or iClosestDangerousEnemy < iCurUnitRunThreshold then break end
                                                 elseif bConsiderAttacking and ((oUnit[M28UnitInfo.refiDFRange] or 0) == 0 or EntityCategoryContains(M28UnitInfo.refCategoryLandScout - categories.SERAPHIM, oUnit.UnitId)) and iCurDist < math.min(iAttackThreshold, iEnemyToConsiderAttackingDist, iClosestDangerousEnemy) and (not(oUnit[refoLandScoutTarget]) or iCurDist < 30) then
                                                     oEnemyToConsiderAttacking = oUnit
@@ -1248,7 +1252,10 @@ function ManageLandZoneScouts(tLZData, tLZTeamData, iTeam, iPlateau, iLandZone, 
                                 end
                             end
                             if not(bAttackBuildingEvenIfCloseToEnemy) then
-                                if iClosestDangerousEnemy - 8 <= iCurUnitRunThreshold then oEnemyToConsiderAttacking = nil
+                                if bDebugMessages == true then LOG(sFunctionRef..': Checking if closest dangerous enemy almost in run range and we have no target to attack that we are in range of, iClosestDangerousEnemy='..iClosestDangerousEnemy..'; iCurUnitRunThreshold='..iCurUnitRunThreshold..'; oEnemyToConsiderAttacking='..(oEnemyToConsiderAttacking.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oEnemyToConsiderAttacking) or 'nil')..'; Scout DF range='..(oScout[M28UnitInfo.refiDFRange] or 'nil')..'; iClosestEnemy='..iClosestEnemy) end
+                                if iClosestDangerousEnemy - 8 <= iCurUnitRunThreshold and (not(oEnemyToConsiderAttacking) or (iClosestEnemy > (oScout[M28UnitInfo.refiDFRange] or 0) or iClosestEnemy < (oScout[M28UnitInfo.refiDFRange] or 0) - 14)) then
+                                    if bDebugMessages == true then LOG(sFunctionRef..': Closest dangerous enemy is almost in our run threshold so wont attack nearby enemy unless we are already in range of it') end
+                                    oEnemyToConsiderAttacking = nil
                                 elseif oEnemyToRunFrom and M28UnitInfo.GetCombatThreatRating({ oEnemyToRunFrom }, true) <= 11 and not(EntityCategoryContains(M28UnitInfo.refCategoryLandCombat, oEnemyToRunFrom.UnitId)) then
                                     oEnemyToConsiderAttacking = oEnemyToRunFrom
                                     if bDebugMessages == true then LOG(sFunctionRef..': Will consider attacking unit as closest dangerous enemy is still a bit from being in our range, iClosestDangerousEnemy='..iClosestDangerousEnemy) end
@@ -14222,7 +14229,7 @@ function CompareNearbyAlliedAndEnemyLandThreats(iTeam, iLandSubteam, iStartPlate
 end
 
 function ConsiderAssigningScoutToLurkerLogic(oUnit)
-    local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
+    local bDebugMessages = true if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ConsiderAssigningScoutToLurkerLogic'
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code for unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)) end
@@ -14248,15 +14255,17 @@ function ConsiderAssigningScoutToLurkerLogic(oUnit)
                     if bDebugMessages == true then LOG(sFunctionRef..': Is table of zones for this island to lurk empty='..tostring(M28Utilities.IsTableEmpty(M28Map.tAllPlateaus[iPlateauOrZero][M28Map.subrefPlateauIslandLurkerZones][iIsland]))) end
                     if M28Utilities.IsTableEmpty(M28Map.tAllPlateaus[iPlateauOrZero][M28Map.subrefPlateauIslandLurkerZones][iIsland]) == false then
                         local iClosestZoneDist = 10000
-                        local iClosestZoneRef, iCurDist
+                        local iClosestZoneRef, iModCurDist
                         local iLowestLurkCount = 2 --i.e. wont assign more than 3 selens to the same zone in the course of the game
                         for iEntry, iZone in M28Map.tAllPlateaus[iPlateauOrZero][M28Map.subrefPlateauIslandLurkerZones][iIsland] do
                             local tPotentialZoneData = M28Map.tAllPlateaus[iPlateauOrZero][M28Map.subrefPlateauLandZones][iZone]
                             local tPotentialZoneTeamData = tPotentialZoneData[M28Map.subrefLZTeamData][iTeam]
                             if tPotentialZoneTeamData and (tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount] or 0) <= iLowestLurkCount then
-                                iCurDist = M28Utilities.GetDistanceBetweenPositions(tPotentialZoneData[M28Map.subrefMidpoint], tLZData[M28Map.subrefMidpoint])
-                                if iCurDist < iClosestZoneDist then
-                                    iClosestZoneDist = iCurDist
+                                iModCurDist = M28Utilities.GetDistanceBetweenPositions(tPotentialZoneData[M28Map.subrefMidpoint], tLZData[M28Map.subrefMidpoint])
+                                if (tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount] or 0) > 0 then iModCurDist = iModCurDist + math.min(350, math.max(100, iModCurDist * tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount])) end
+                                if bDebugMessages == true then LOG(sFunctionRef..': Considering whether to choose iZone='..iZone..' to lurk at, dist to midpoint='..M28Utilities.GetDistanceBetweenPositions(tPotentialZoneData[M28Map.subrefMidpoint], tLZData[M28Map.subrefMidpoint])..'; Assigned lurker count for zone='..(tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount] or 0)..'; iModCurDist='..iModCurDist..'; iClosestZoneDist='..iClosestZoneDist) end
+                                if iModCurDist < iClosestZoneDist then
+                                    iClosestZoneDist = iModCurDist
                                     iClosestZoneRef = iZone
                                     if (tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount] or 0) < iLowestLurkCount then
                                         iLowestLurkCount = (tPotentialZoneTeamData[M28Map.refiAssignedLurkerCount] or 0)
@@ -14265,6 +14274,7 @@ function ConsiderAssigningScoutToLurkerLogic(oUnit)
                             end
                         end
                         if iClosestZoneRef then
+                            if bDebugMessages == true then LOG(sFunctionRef..': Will have selen lurk at iClosestZoneRef='..iClosestZoneRef) end
                             ForkThread(HaveScoutLurkAtZone, oUnit, iPlateauOrZero, iClosestZoneRef, iTeam)
                         end
                     end
@@ -14295,8 +14305,9 @@ function HaveScoutLurkAtZone(oScout, iPlateau, iZone, iTeam)
     local tEnemiesToAttack
     local iCurDist, iClosestEnemyDist, oClosestEnemy, bGivenOrder
     local iAttackThresholdDist = oScout[M28UnitInfo.refiCombatRange] + 5
-    local iCheckForAirThresholdDist = iAttackThresholdDist + 10 --if enemy to attack further away than this then will consider cloaking instead of attacking
+
     local iMinAttackDist = oScout[M28UnitInfo.refiCombatRange] - 10
+    local bConsiderAttackingNearbyEnemies
     local aiBrain = oScout:GetAIBrain()
     if bDebugMessages == true then LOG(sFunctionRef..': About to start main lurker loop, oScout='..oScout.UnitId..M28UnitInfo.GetUnitLifetimeCount(oScout)..' for P'..iPlateau..'Z'..iZone..' on taem '..iTeam) end
 
@@ -14312,8 +14323,10 @@ function HaveScoutLurkAtZone(oScout, iPlateau, iZone, iTeam)
             bGivenOrder = false
             tEnemiesToRunFrom = nil
             tEnemiesToAttack = nil
+            bConsiderAttackingNearbyEnemies = false
             local tCurLZData = M28Map.tAllPlateaus[oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][1]][M28Map.subrefPlateauLandZones][oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][2]]
             local tLCurZTeamData = tCurLZData[M28Map.subrefLZTeamData][iTeam]
+            local tPotentiallyNearbyDFEnemies = {}
 
             --If are in a different zone then check if we want to run from enemies
             if not(oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][2] == iZone) or not(oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][1] == iPlateau) then
@@ -14322,7 +14335,6 @@ function HaveScoutLurkAtZone(oScout, iPlateau, iZone, iTeam)
                 if bDebugMessages == true then LOG(sFunctionRef..': Scout isnt in zone yet, is tEnemiesToRunFrom empty from getunitsaroundpoint='..tostring(M28Utilities.IsTableEmpty(tEnemiesToRunFrom))) end
                 --Extra check - are there close DF enemies in cur zone?
                 if M28Utilities.IsTableEmpty(tEnemiesToRunFrom) then
-                    local tPotentiallyNearbyDFEnemies = {}
                     if M28Utilities.IsTableEmpty(tLCurZTeamData[M28Map.reftoNearestDFEnemies]) == false then
                         for iEnemy, oEnemy in tLCurZTeamData[M28Map.reftoNearestDFEnemies] do
                             if not(oEnemy.Dead) and oEnemy:GetFractionComplete() >= 0.9 and (oEnemy[M28UnitInfo.refiDFRange] or 0) > 0 then
@@ -14338,39 +14350,7 @@ function HaveScoutLurkAtZone(oScout, iPlateau, iZone, iTeam)
                             end
                         end
                     end
-                    --If no enemies to run from, is there an enemy to attack?
                     if bDebugMessages == true then LOG(sFunctionRef..': Is tEnemiesToRunFrom empty (after checking zone scout is in)='..tostring(M28Utilities.IsTableEmpty(tEnemiesToRunFrom))..'; Is table of enemy units in zone empyt='..tostring(M28Utilities.IsTableEmpty(tLCurZTeamData[M28Map.subrefTEnemyUnits]))..'; Scout cur assigned zone=P'..oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][1]..'Z'..oScout[M28UnitInfo.reftAssignedPlateauAndLandZoneByTeam][iTeam][2]) end
-                    if M28Utilities.IsTableEmpty(tEnemiesToRunFrom) and M28Utilities.IsTableEmpty(tLCurZTeamData[M28Map.subrefTEnemyUnits]) == false then
-                        local tPotentialEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryEngineer + M28UnitInfo.refCategoryRadar, tLCurZTeamData[M28Map.subrefTEnemyUnits])
-                        if bDebugMessages == true then LOG(sFunctionRef..': Is tPotentialEnemiesToAttack empty='..tostring(M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack))) end
-                        if M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack) == false then
-                            local bTargetNearDFEnemies = false
-                            for iEnemy, oEnemy in tPotentialEnemiesToAttack do
-                                if not(oEnemy.Dead) and oEnemy:GetFractionComplete() >= 0.9 then
-                                    if bDebugMessages == true then LOG(sFunctionRef..': oEnemy='..oEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oEnemy)..'; Dist to oEnemy='..M28Utilities.GetDistanceBetweenPositions(oEnemy:GetPosition(), oScout:GetPosition())) end
-                                    if M28Utilities.GetDistanceBetweenPositions(oEnemy:GetPosition(), oScout:GetPosition()) <= iRadarRange then
-                                        bTargetNearDFEnemies = false
-                                        if M28Utilities.IsTableEmpty(tPotentiallyNearbyDFEnemies) == false then
-                                            for iDFEnemy, oDFEnemy in tPotentiallyNearbyDFEnemies do
-                                                if bDebugMessages == true then LOG(sFunctionRef..': Dist between potential target enemy to attack and oDFEnemy '..oDFEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oDFEnemy)..'='..M28Utilities.GetDistanceBetweenPositions(oDFEnemy:GetPosition(), oEnemy:GetPosition())..'; Enemy DF range='..oDFEnemy[M28UnitInfo.refiDFRange]) end
-                                                if M28Utilities.GetDistanceBetweenPositions(oDFEnemy:GetPosition(), oEnemy:GetPosition()) - (oDFEnemy[M28UnitInfo.refiDFRange] or 0) <= 6 then
-                                                    bTargetNearDFEnemies = true
-                                                    break
-                                                end
-                                            end
-                                        end
-                                        if bDebugMessages == true then LOG(sFunctionRef..': bTargetNearDFEnemies='..tostring(bTargetNearDFEnemies)) end
-                                        if not(bTargetNearDFEnemies) then
-                                            if not(tEnemiesToAttack) then tEnemiesToAttack = {} end
-                                            table.insert(tEnemiesToAttack, oEnemy)
-                                            if bDebugMessages == true then LOG(sFunctionRef..': Adding to table of enemy units to attack') end
-                                        end
-                                    end
-
-                                end
-                            end
-                        end
-                    end
                 else
                     --Check units are near-constructed
                     for iEnemy = table.getn(tEnemiesToRunFrom), 1, -1 do
@@ -14415,19 +14395,51 @@ function HaveScoutLurkAtZone(oScout, iPlateau, iZone, iTeam)
                         end
                         if bDebugMessages == true then LOG(sFunctionRef..': Enemy combat total='..tTargetLZTeamData[M28Map.subrefTThreatEnemyCombatTotal]..'; Enemy DF range='..tTargetLZTeamData[M28Map.subrefLZThreatEnemyBestMobileDFRange]..'; bGivenOrder='..tostring(bGivenOrder)..'; Is tEnemiesToRunFrom empty='..tostring(M28Utilities.IsTableEmpty(tEnemiesToRunFrom))) end
                         if not(bGivenOrder) and not(M28Conditions.IsTableOfUnitsStillValid(tEnemiesToRunFrom)) then
-                            tEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryEngineer + M28UnitInfo.refCategoryRadar, tTargetLZTeamData[M28Map.subrefTEnemyUnits])
-                            if bDebugMessages == true then LOG(sFunctionRef..': Is table of enemy engineers and radar empty='..tostring(M28Utilities.IsTableEmpty(tEnemiesToAttack))) end
-                            if M28Utilities.IsTableEmpty(tEnemiesToAttack) then
-                                --Does the enemy have mexes for us to attack?
-                                tEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryMex, tTargetLZTeamData[M28Map.subrefTEnemyUnits])
-                            end
-                            if bDebugMessages == true then LOG(sFunctionRef..': Is tEnemiesToAttack empty='..tostring(M28Utilities.IsTableEmpty(tEnemiesToAttack))) end
+                            bConsiderAttackingNearbyEnemies = true
                         end
                     end
                 else
-                    --Enemy has no units, so do nothing and wait
-                    if bInCloakMode then bGivenOrder = true end --i.e. order is to do nothing if are already cloaked
-                    if bDebugMessages == true then LOG(sFunctionRef..': Enemy has no units in the target zone') end
+                    bConsiderAttackingNearbyEnemies = true
+                end
+                if bConsiderAttackingNearbyEnemies and not(bGivenOrder) and M28Utilities.IsTableEmpty(tEnemiesToRunFrom) and M28Utilities.IsTableEmpty(tLCurZTeamData[M28Map.subrefTEnemyUnits]) == false then
+                    local tPotentialEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryEngineer + M28UnitInfo.refCategoryRadar, tLCurZTeamData[M28Map.subrefTEnemyUnits])
+                    if bDebugMessages == true then LOG(sFunctionRef..': Is tPotentialEnemiesToAttack empty when checking for engineers and radar='..tostring(M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack))) end
+                    if M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack) then
+                        --Consider mexes
+                        tPotentialEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryMex, tLCurZTeamData[M28Map.subrefTEnemyUnits])
+                        if M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack) then
+                            --Consider enemy land scouts that arent selens, and are almost in our range
+                            tPotentialEnemiesToAttack = EntityCategoryFilterDown(M28UnitInfo.refCategoryLandScout - categories.SERAPHIM, tLCurZTeamData[M28Map.subrefTEnemyUnits])
+                        end
+                    end
+                    if M28Utilities.IsTableEmpty(tPotentialEnemiesToAttack) == false then
+                        local bTargetNearDFEnemies = false
+                        local iCurDist
+                        for iEnemy, oEnemy in tPotentialEnemiesToAttack do
+                            if not(oEnemy.Dead) and oEnemy:GetFractionComplete() >= 0.9 then
+                                if bDebugMessages == true then LOG(sFunctionRef..': oEnemy='..oEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oEnemy)..'; Dist to oEnemy='..M28Utilities.GetDistanceBetweenPositions(oEnemy:GetPosition(), oScout:GetPosition())..'; Scout DF range='..(oScout[M28UnitInfo.refiDFRange] or 0)..'; Enemy speed='..M28UnitInfo.GetUnitSpeed(oEnemy)..'; Enemy facing angle='..M28UnitInfo.GetUnitFacingAngle(oEnemy)..'; Angle from enemy to us='..M28Utilities.GetAngleFromAToB(oEnemy:GetPosition(), oScout:GetPosition())) end
+                                iCurDist = M28Utilities.GetDistanceBetweenPositions(oEnemy:GetPosition(), oScout:GetPosition())
+                                if iCurDist <= iRadarRange and (iCurDist <= (oScout[M28UnitInfo.refiDFRange] or 0) + 3 or not(EntityCategoryContains(M28UnitInfo.refCategoryLandScout, oEnemy.UnitId)) or (iCurDist <= (oScout[M28UnitInfo.refiDFRange] or 0) + 12 and (M28UnitInfo.GetUnitSpeed(oEnemy) < 0.5 or M28Utilities.GetAngleDifference(M28UnitInfo.GetUnitFacingAngle(oEnemy), M28Utilities.GetAngleFromAToB(oEnemy:GetPosition(), oScout:GetPosition())) <= 25))) then
+                                    bTargetNearDFEnemies = false
+                                    if M28Utilities.IsTableEmpty(tPotentiallyNearbyDFEnemies) == false then
+                                        for iDFEnemy, oDFEnemy in tPotentiallyNearbyDFEnemies do
+                                            if bDebugMessages == true then LOG(sFunctionRef..': Dist between potential target enemy to attack and oDFEnemy '..oDFEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oDFEnemy)..'='..M28Utilities.GetDistanceBetweenPositions(oDFEnemy:GetPosition(), oEnemy:GetPosition())..'; Enemy DF range='..oDFEnemy[M28UnitInfo.refiDFRange]) end
+                                            if M28Utilities.GetDistanceBetweenPositions(oDFEnemy:GetPosition(), oEnemy:GetPosition()) - (oDFEnemy[M28UnitInfo.refiDFRange] or 0) <= 6 then
+                                                bTargetNearDFEnemies = true
+                                                break
+                                            end
+                                        end
+                                    end
+                                    if bDebugMessages == true then LOG(sFunctionRef..': bTargetNearDFEnemies='..tostring(bTargetNearDFEnemies)) end
+                                    if not(bTargetNearDFEnemies) then
+                                        if not(tEnemiesToAttack) then tEnemiesToAttack = {} end
+                                        table.insert(tEnemiesToAttack, oEnemy)
+                                        if bDebugMessages == true then LOG(sFunctionRef..': Adding to table of enemy units to attack') end
+                                    end
+                                end
+                            end
+                        end
+                    end
                 end
             end
 
