@@ -2698,13 +2698,28 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
         end
 
         --Seraphim high priority land scouts at start for 'lurker' mode - decided to remove as after testing M28 did significantly worse on polar depression 1v1 with RNG (with this, it got crushed by 1.1 RNG; wtihout it, it crushed RNG)
-        --[[iCurrentConditionToTry = iCurrentConditionToTry + 1
-        if iFactoryTechLevel == 1 and M28UnitInfo.GetUnitLifetimeCount(oFactory) == 1 and EntityCategoryContains(categories.SERAPHIM, oFactory.UnitId) then
-            if bDebugMessages == true then LOG(sFunctionRef..': High priority selen builder, total build count='..oFactory[refiTotalBuildCount]..'; Cur land scouts='.. aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout)) end
-            if oFactory[refiTotalBuildCount] <= 15 and aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout) <= 1 + 1.5 * M28Map.iMapSize / 256 then
+        --Decided to reintroduce in v331 but with some extra conditions (require land pathability, cap selens at 5, require 4 units to have been built first); also selens were bugged before so mightve done less damage, and against humans hopefully will impact player apm
+        iCurrentConditionToTry = iCurrentConditionToTry + 1
+        if iFactoryTechLevel == 1 and M28UnitInfo.GetUnitLifetimeCount(oFactory) <= 2 and oFactory[refiTotalBuildCount] <= 15 and EntityCategoryContains(categories.SERAPHIM, oFactory.UnitId) and aiBrain[M28Map.refbCanPathToEnemyBaseWithLand] then
+            --If we are only seraphim on team and share this island with teammtes then want to build more land scouts than normally would
+            local bOnlySeraphimWithIslandTeammates = false
+            if M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount] > 1 then
+                for iBrain, oBrain in M28Team.tTeamData[iTeam][M28Team.subreftoFriendlyActiveM28Brains] do
+                    if not(oBrain == aiBrain) and NavUtils.GetLabel(M28Map.refPathingTypeLand, M28Map.GetPlayerStartPosition(oBrain)) == tLZData[M28Map.subrefLZIslandRef] then
+                        bOnlySeraphimWithIslandTeammates = true
+                        if oBrain:GetFactionIndex() == M28UnitInfo.refFactionSeraphim then bOnlySeraphimWithIslandTeammates = false break end
+                    end
+                end
+            end
+
+            if bDebugMessages == true then LOG(sFunctionRef..': High priority selen builder, total build count='..oFactory[refiTotalBuildCount]..'; Cur land scouts='.. aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout)..'; bOnlySeraphimWithIslandTeammates='..tostring(bOnlySeraphimWithIslandTeammates)) end
+            if (M28UnitInfo.GetUnitLifetimeCount(oFactory) == 2 or oFactory[refiTotalBuildCount] >= 4) and
+                    ((not(bOnlySeraphimWithIslandTeammates) and M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryLandScout) <= 6 and aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout) <= math.min(5, 1 + 1.5 * M28Map.iMapSize / 256) and M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryLandScout * categories.SERAPHIM) <= math.min(8, 2 + 2 * M28Map.iMapSize / 256))
+                    or (bOnlySeraphimWithIslandTeammates and M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryLandScout) <= 10 and aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout) <= math.min(7, 2 + 2 * M28Map.iMapSize / 256)))
+            then
                 if ConsiderBuildingCategory(M28UnitInfo.refCategoryLandScout) then return sBPIDToBuild end
             end
-        end--]]
+        end
 
         --Enemies nearby and have built fewer tanks of this tech level than engineers; or are on a core expansion and have no combat threat in this LZ
         iCurrentConditionToTry = iCurrentConditionToTry + 1
@@ -3155,7 +3170,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
             --If we have t1 radar in this zone we still want land scouts to support units further away
             local iCurLandScouts = aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryLandScout)
             if bDebugMessages == true then LOG(sFunctionRef..': Land scouts for adjacent zone builder, iCurLandScouts='..iCurLandScouts) end
-            if iCurLandScouts <= 2 or (iFactoryTechLevel == 1 and EntityCategoryContains(categories.SERAPHIM, oFactory.UnitId) and iCurLandScouts <= 2 + 3 * M28Map.iMapSize / 256 and aiBrain[M28Economy.refiOurHighestFactoryTechLevel] == 1) then
+            if iCurLandScouts <= 2 or (iFactoryTechLevel == 1 and EntityCategoryContains(categories.SERAPHIM, oFactory.UnitId) and iCurLandScouts <= 2 + 2 * M28Map.iMapSize / 256 and aiBrain[M28Economy.refiOurHighestFactoryTechLevel] == 1 and (iCurLandScouts < 3 or M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryLandScout * categories.SERAPHIM) <= 3 + 3 * M28Map.iMapSize / 256)) then
                 if ConsiderBuildingCategory(M28UnitInfo.refCategoryLandScout) then return sBPIDToBuild end
             elseif iCurLandScouts <= 6 and (iCurLandScouts <= oFactory[refiTotalBuildCount] / 3 or M28Map.bIsLowMexMap) then
                 for _, iAdjLZ in tLZData[M28Map.subrefLZAdjacentLandZones] do
