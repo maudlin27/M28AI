@@ -2379,7 +2379,7 @@ function AssignUnitToLandZoneOrPond(aiBrain, oUnit, bAlreadyUpdatedPosition, bAl
                             end
                         end
                     else
-                        if oUnit:IsUnitState('Attached') then
+                        if oUnit:IsUnitState('Attached') and (oUnit:GetFractionComplete() == 1 or EntityCategoryContains(M28UnitInfo.refCategoryAllNonExpAir, oUnit.UnitId)) then --e.g. if aircraft carrier is buiding an air unit then want to ignore it when under construction as not possible to target
                             if bDebugMessages == true then LOG(sFunctionRef..': Unit state is attached so will try reassigning in a bit') end
                             --Try reassigning in a bit
                             ForkThread(DelayedUnitPlateauAssignment, aiBrain, oUnit, 5, bAlreadyUpdatedPosition, true)
