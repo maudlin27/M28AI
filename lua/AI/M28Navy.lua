@@ -572,7 +572,7 @@ function RecordGroundThreatForWaterZone(tWZData, tWZTeamData, iTeam, iPond, iWat
         local toSubmergedAAUnits = {}
 
         for iUnit, oUnit in tWZTeamData[M28Map.subrefTEnemyUnits] do
-            if bDebugMessages == true then LOG(sFunctionRef..': Considering ranges and underwater mex threat adjustments for WZ'..iWaterZone..', oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; Is underwtaer='..tostring(M28UnitInfo.IsUnitUnderwater(oUnit))) end
+            if bDebugMessages == true then LOG(sFunctionRef..': Considering ranges and underwater mex threat adjustments for WZ'..iWaterZone..', cycling through enemey units. oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; Is underwtaer='..tostring(M28UnitInfo.IsUnitUnderwater(oUnit))..'; Fraction complete='..oUnit:GetFractionComplete()..'; Combat range='..(oUnit[M28UnitInfo.refiCombatRange] or 'nil')) end
             if oUnit:GetFractionComplete() >= 0.95 and oUnit[M28UnitInfo.refiCombatRange] > 0 then
                 if bDebugMessages == true then
                     local iUnitSegmentX, iUnitSegmentZ = M28Map.GetPathingSegmentFromPosition(oUnit:GetPosition())
@@ -4697,7 +4697,7 @@ function ManageCombatUnitsInWaterZone(tWZData, tWZTeamData, iTeam, iPond, iWater
 
         --Surface T1 subs for more DPS if nearest enemy is hover or naval fac and no enemy threat
         if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to surface sub for more DPS, oFrontSub='..(oFrontSub.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oFrontSub) or 'nil')..'; oNearestEnemyToFriendlyBase[M28UnitInfo.refiCombatRange]='..(oNearestEnemyToFriendlyBase[M28UnitInfo.refiCombatRange] or 'nil')..'; Is nearest enemy unit hover or structure='..tostring(EntityCategoryContains(M28UnitInfo.refCategoryStructure + categories.HOVER, oNearestEnemyToFriendlyBase.UnitId))..'; subrefWZThreatEnemyAntiNavy='..(tWZTeamData[M28Map.subrefWZThreatEnemyAntiNavy] or 'nil')..'; subrefWZThreatEnemySubmersible='..(tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] or 'nil')..'; refiEnemyAirToGroundThreat='..(tWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0)) end
-        if oFrontSub and (oNearestEnemyToFriendlyBase[M28UnitInfo.refiCombatRange] or 0) <= 6 and EntityCategoryContains(M28UnitInfo.refCategoryStructure + categories.HOVER, oNearestEnemyToFriendlyBase.UnitId) and tWZTeamData[M28Map.subrefWZThreatEnemyVsSurface] < 50 and tWZTeamData[M28Map.subrefWZThreatEnemyAntiNavy] < 50 and tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] < 50 and M28Utilities.IsTableEmpty(tWZTeamData[M28Map.subreftEnemyLongRangeUnits]) and (tWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) == 0 then
+        if oFrontSub and (oNearestEnemyToFriendlyBase[M28UnitInfo.refiDFRange] or 0) <= 6 and ((oNearestEnemyToFriendlyBase[M28UnitInfo.refiIndirectRange] or 0) <= 6 or oNearestEnemyToFriendlyBase[M28UnitInfo.refiIndirectRange] >= 110) and EntityCategoryContains(M28UnitInfo.refCategoryStructure + categories.HOVER + M28UnitInfo.refCategoryMissileShip, oNearestEnemyToFriendlyBase.UnitId) and tWZTeamData[M28Map.subrefWZThreatEnemyVsSurface] < 50 and (tWZTeamData[M28Map.subrefWZThreatEnemyAntiNavy] < 50 or tWZTeamData[M28Map.subrefWZThreatEnemySubmersible] < 50) and M28Utilities.IsTableEmpty(tWZTeamData[M28Map.subreftEnemyLongRangeUnits]) and (tWZTeamData[M28Map.refiEnemyAirToGroundThreat] or 0) == 0 then
             --Check enemy not close to being in range of our front sub
             if M28Utilities.IsTableEmpty(tWZTeamData[M28Map.reftoNearestCombatEnemies]) or not(M28Conditions.CloseToEnemyUnit(oFrontSub:GetPosition(), tWZTeamData[M28Map.reftoNearestCombatEnemies], 10, iTeam, true, nil, nil, oFrontSub, nil, true)) then
                 local bChangeNearestNonHoverToBeHover = EntityCategoryContains(categories.HOVER, oNearestEnemyToFriendlyBase.UnitId)
@@ -4893,9 +4893,73 @@ function ManageCombatUnitsInWaterZone(tWZData, tWZTeamData, iTeam, iPond, iWater
                 if oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.reftAssignedWaterZoneByTeam][iTeam] then iNearbyAdjZoneCommonTargetSubmersibleThreat = GetAdjacentNearbyThreatsWithSameZoneTarget(oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.reftAssignedWaterZoneByTeam][iTeam], false, true) end
                 --WantToAttackWithNavyEvenIfOutranged(tWZData, tWZTeamData, iTeam, iWaterZone, iNearbyFriendlySubThreat,                                                                                                        iCurZoneAndAdjacentAlliedSubmersibleThreat,                    iAdjacentEnemyAntiNavyThreat, iAdjacentAlliedCombatThreat, iAdjacentEnemyCombatThreat, bConsideringSubmarinesNotSurface, iOptionalThreatAbsolutePercentIncrease, iEnemyNearbySubmersibleThreat, iAvailableAntiNavyThreat, iCommonZoneTargetSurfaceThreat, bNearbyEnemiesAreHostileCivilians)
                 tWZTeamData[M28Map.subrefWZbSubsInScenario2] = M28Conditions.WantToAttackWithNavyEvenIfOutranged(tWZData, tWZTeamData, iTeam, iWaterZone, iNearbyFriendlySubThreat + (tWZTeamData[M28Map.subrefWZiSuicideIntoEnemyCombatThreat] or 0) + iNearbyAdjZoneCommonTargetSubmersibleThreat, iAdjacentAlliedSubmersibleThreat - iNearbyAdjZoneCommonTargetSubmersibleThreat, iAdjacentEnemyAntiNavyThreat, iAdjacentAlliedCombatThreat, iAdjacentEnemyCombatThreat, true                             ,iModForEnemyScenario2Threat,                nil,                            nil,                    nil,                            (oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.refbHostileImmobileCivilian] or oNearestEnemySurfaceToFriendlyBase[M28UnitInfo.refbHostileImmobileCivilian]))
+                --More detailed override if we have similar threat to enemy, in case we could attack nearby enemy units before adjacent zone enemy units can arrive to reinforce
+                if not(tWZTeamData[M28Map.subrefWZbSubsInScenario2]) and iAdjacentAlliedSubmersibleThreat + iNearbyAdjZoneCommonTargetSubmersibleThreat > iAdjacentEnemyAntiNavyThreat * 0.6 then
+                    --Get enemy threat near nearest enemy unit, based on how close we are to that unit
+                    --Consider friendly subs within 40 of front sub, adjusting for range, and enemy antinavy within 50-70 of closest enemy
+                    local iDistUntilSubInRangeOfClosestEnemyLimit = math.max(0, M28Utilities.GetDistanceBetweenPositions(oFrontSub:GetPosition(), oNearestEnemyNonHoverToFriendlyBase:GetPosition()) - (oFrontSub[M28UnitInfo.refiAntiNavyRange] or 0))
+                    local iDistUntilAntiNavyInRangeOfClosestEnemyLimit = iDistUntilSubInRangeOfClosestEnemyLimit + 50 - (oFrontSub[M28UnitInfo.refiAntiNavyRange] or 0) --decrease by our range as enemy doesnt need to get in range of the nearest enemy, but in range of where our front sub will be once its in range of nearest enemy
+                    local iAntiNavyFactorWanted = 1.5
+                    iDistUntilSubInRangeOfClosestEnemyLimit = iDistUntilSubInRangeOfClosestEnemyLimit + 40
+                    --Increase further if enemy unit is running away and we aren't almost in range
+                    if iDistUntilSubInRangeOfClosestEnemyLimit <= 10 then
+                        iAntiNavyFactorWanted = 1.2 + 0.1 * iDistUntilSubInRangeOfClosestEnemyLimit / 10 --i.e. if we have started pushing then want to be less likely to turn and run just because we have suffered some initial losses
+                    else
+                        local iDistUntilFrontSubCanBeAttackedByEnemy = M28Utilities.GetDistanceBetweenPositions(oFrontSub:GetPosition(), oNearestEnemyNonHoverToFriendlyBase:GetPosition()) - (tWZTeamData[M28Map.subrefWZBestEnemyAntiNavyRange] or 0)
+                        if iDistUntilFrontSubCanBeAttackedByEnemy <= 5 then
+                            iAntiNavyFactorWanted = 1.4 + 0.1 * math.max(-15, iDistUntilFrontSubCanBeAttackedByEnemy / 10) --i.e. if we have started pushing then want to be less likely to turn and run just because we have suffered some initial losses
+                            if M28UnitInfo.GetUnitSpeed(oNearestEnemyNonHoverToFriendlyBase) >= 1 then
+                                if M28Utilities.GetAngleDifference(M28UnitInfo.GetUnitFacingAngle(oNearestEnemyNonHoverToFriendlyBase), M28Utilities.GetAngleFromAToB(oNearestEnemyNonHoverToFriendlyBase:GetPosition(), oFrontSub:GetPosition())) >= 90 then
+                                    --Enemy unit is moving away so increase the threat value for us to advance
+                                    iDistUntilAntiNavyInRangeOfClosestEnemyLimit = iDistUntilAntiNavyInRangeOfClosestEnemyLimit + 20
+                                end
+                            end
+                        end
+                    end
+
+
+                    local tFriendlySubsNearFront = {}
+                    local tEnemyAntiNavyNearEnemy = {}
+                    for iUnit, oUnit in tAvailableSubmarines do
+                        if oUnit[M28UnitInfo.refiAntiNavyRange] and M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oNearestEnemyNonHoverToFriendlyBase:GetPosition()) - oUnit[M28UnitInfo.refiAntiNavyRange] <= iDistUntilSubInRangeOfClosestEnemyLimit then
+                            table.insert(tFriendlySubsNearFront, oUnit)
+                        end
+                    end
+                    local iSubNearFrontThreat = M28UnitInfo.GetCombatThreatRating(tFriendlySubsNearFront, false, false, false, true, false, true, false)
+                    if bDebugMessages == true then LOG(sFunctionRef..': iSubNearFrontThreat='..iSubNearFrontThreat..'; iAdjacentEnemyAntiNavyThreat='..iAdjacentEnemyAntiNavyThreat) end
+                    if iSubNearFrontThreat > 0.3 * iAdjacentEnemyAntiNavyThreat then --enough potential for nearest enemy to be vulnerable to an attack
+                        --Go through every enemy antinavy unit in this and adjacent zones nad include if they are near
+                        local tbZonesConsideredForAntiNavy = {}
+                        function ConsiderEnemyAntiNavyUnits(tWZToConsider, iWZToConsider)
+                            if not(tbZonesConsideredForAntiNavy[iWZToConsider]) then
+                                tbZonesConsideredForAntiNavy[iWZToConsider] = true
+                                if tWZToConsider[M28Map.subrefWZThreatEnemyAntiNavy] > 50 then
+                                    for iUnit, oUnit in tWZToConsider[M28UnitInfo.subrefTEnemyUnits] do
+                                        if not(oUnit.Dead) and (oUnit[M28UnitInfo.refiAntiNavyRange] or 0) > 0 and M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oNearestEnemyNonHoverToFriendlyBase:GetPosition()) - oUnit[M28UnitInfo.refiAntiNavyRange] <= iDistUntilAntiNavyInRangeOfClosestEnemyLimit then
+                                            table.insert(tEnemyAntiNavyNearEnemy, oUnit)
+                                        end
+                                    end
+                                end
+                            end
+                        end
+
+                        ConsiderEnemyAntiNavyUnits(tWZTeamData[M28Map.subrefTEnemyUnits], iWaterZone)
+                        if M28Utilities.IsTableEmpty(tWZData[M28Map.subrefWZAdjacentWaterZones]) then
+                            for _, iAdjWZ in tWZData[M28Map.subrefWZAdjacentWaterZones] do
+                                local tAdjWZTeamData = M28Map.tPondDetails[iPond][M28Map.subrefPondWaterZones][iAdjWZ][M28Map.subrefWZTeamData][iTeam]
+                                ConsiderEnemyAntiNavyUnits(tAdjWZTeamData, iAdjWZ)
+                            end
+                        end
+                    end
+                    local iNearbyEnemyAntiNavyThreatForFrontSub = M28UnitInfo.GetCombatThreatRating(tEnemyAntiNavyNearEnemy, true, false, false, true, false, false, false, false, false)
+                    if bDebugMessages == true then LOG(sFunctionRef..': iNearbyEnemyAntiNavyThreatForFrontSub='..iNearbyEnemyAntiNavyThreatForFrontSub..'; iSubNearFrontThreat='..iSubNearFrontThreat..'; iAntiNavyFactorWanted='..iAntiNavyFactorWanted) end
+                    if iSubNearFrontThreat > iNearbyEnemyAntiNavyThreatForFrontSub * iAntiNavyFactorWanted then
+                        if bDebugMessages == true then LOG(sFunctionRef..': Will go in scenario 2 afterall') end
+                        tWZTeamData[M28Map.subrefWZbSubsInScenario2] = true
+                    end
+                end
                 if bDebugMessages == true then LOG(sFunctionRef..': tWZTeamData[M28Map.subrefWZbSubsInScenario2] after checking WantToAttackWithNavyEvenIfOutranged='..tostring(tWZTeamData[M28Map.subrefWZbSubsInScenario2])) end
                 if tWZTeamData[M28Map.subrefWZbSubsInScenario2] and tWZTeamData[M28Map.subrefWZbCoreBase] then
-
                     tWZTeamData[M28Map.subrefWZiSuicideIntoEnemyCombatThreat] = math.max((tWZTeamData[M28Map.subrefWZiSuicideIntoEnemyCombatThreat] or 0), iNearbyFriendlySubThreat)
                     ForkThread(M28Utilities.ForkedDelayedChangedVariable,tWZTeamData, M28Map.subrefWZiSuicideIntoEnemyCombatThreat, nil, 30)
                     if bDebugMessages == true then LOG(sFunctionRef..': Subs Setting suicide flag to iNearbyFriendlySubThreat='..iNearbyFriendlySubThreat..', is table of adj WZs empty='..tostring( M28Utilities.IsTableEmpty(tWZData[M28Map.subrefWZAdjacentWaterZones]))) end
@@ -4977,7 +5041,7 @@ function ManageCombatUnitsInWaterZone(tWZData, tWZTeamData, iTeam, iPond, iWater
                             if not(IgnoreOrderDueToStuckUnit(oUnit)) then
                                 --Get the antinavy unit that will be in our range, and if we are in range of its attack then move until we can attack it, unless nearest enemy is antinavy that we are already in range of
                                 --oNearestEnemyNonHoverToFriendlyBase already factors in enemy antinavy range when deciding if its the closest unit
-                                if bDebugMessages == true then LOG(sFunctionRef..': Deciding if we want to move towards oNearestEnemyNonHoverToFriendlyBase if we are in its range, dist to it='..M28Utilities.GetDistanceBetweenPositions(oNearestEnemyNonHoverToFriendlyBase:GetPosition(), oUnit:GetPosition())..'; its antinavy range='..(oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.refiAntiNavyRange] or 'nil')..'; ours='..(oUnit[M28UnitInfo.refiAntiNavyRange] or 'nil')..'; can we see it='..tostring(M28UnitInfo.CanSeeUnit(oUnit:GetAIBrain(), oNearestEnemyNonHoverToFriendlyBase, false))) end
+                                if bDebugMessages == true then LOG(sFunctionRef..': Deciding if we want to move towards oNearestEnemyNonHoverToFriendlyBase if we are in its range, dist to it='..M28Utilities.GetDistanceBetweenPositions(oNearestEnemyNonHoverToFriendlyBase:GetPosition(), oUnit:GetPosition())..'; its antinavy range='..(oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.refiAntiNavyRange] or 'nil')..'; ours='..(oUnit[M28UnitInfo.refiAntiNavyRange] or 'nil')..'; can we see it='..tostring(M28UnitInfo.CanSeeUnit(oUnit:GetAIBrain(), oNearestEnemyNonHoverToFriendlyBase, false))..'; oNearestEnemyNonHoverToFriendlyBase='..(oNearestEnemyNonHoverToFriendlyBase.UnitId..M28UnitInfo.GetUnitLifetimeCount(oNearestEnemyNonHoverToFriendlyBase))) end
                                 if (oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.refiAntiNavyRange] or 0) > 0 and M28Utilities.GetDistanceBetweenPositions(oNearestEnemyNonHoverToFriendlyBase:GetPosition(), oUnit:GetPosition()) <= oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.refiAntiNavyRange] and (not(M28UnitInfo.CanSeeUnit(oUnit:GetAIBrain(), oNearestEnemyNonHoverToFriendlyBase, false)) or M28Utilities.GetDistanceBetweenPositions(oNearestEnemyNonHoverToFriendlyBase:GetPosition(), oUnit:GetPosition()) >= (oUnit[M28UnitInfo.refiAntiNavyRange] or 5)) then
                                     M28Orders.IssueTrackedMove(oUnit, oNearestEnemyNonHoverToFriendlyBase[M28UnitInfo.reftLastKnownPositionByTeam][iTeam], 6, false, 'SWAWE'..iWaterZone)
                                 else
@@ -5745,11 +5809,12 @@ function ManageCombatUnitsInWaterZone(tWZData, tWZTeamData, iTeam, iPond, iWater
 
                                 for iUnit, oUnit in tCombatUnitsOfUse do
                                     iCurDist = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oClosestFriendlyToEnemyInclRange:GetPosition())
+                                    if bDebugMessages == true then LOG(sFunctionRef..': Considering dist of oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' to oClosestFriendlyToEnemyInclRange, iCurDist='..iCurDist) end
                                     if iCurDist <= 60 or iCurDist - math.max((oUnit[M28UnitInfo.refiDFRange] or 0), (oUnit[M28UnitInfo.refiAntiNavyRange] or 0))  <= iMaxDistLessRangeWanted then
                                         iNearbyMassInCombatUnits = iNearbyMassInCombatUnits + (oUnit[M28UnitInfo.refiUnitMassCost] or M28UnitInfo.GetUnitMassCost(oUnit))
                                     end
                                 end
-                                if bDebugMessages == true then LOG(sFunctionRef..': iNearbyMassInCombatUnits='..iNearbyMassInCombatUnits..'; iAdjacentEnemyCombatThreat='..iAdjacentEnemyCombatThreat..'; iAvailableCombatThreat='..iAvailableCombatThreat..'; iCommonZoneTargetFriendlySurfaceThreat='..iCommonZoneTargetFriendlySurfaceThreat) end
+                                if bDebugMessages == true then LOG(sFunctionRef..': iNearbyMassInCombatUnits='..iNearbyMassInCombatUnits..'; iAdjacentEnemyCombatThreat='..iAdjacentEnemyCombatThreat..'; iAvailableCombatThreat='..iAvailableCombatThreat..'; iCommonZoneTargetFriendlySurfaceThreat='..iCommonZoneTargetFriendlySurfaceThreat..'; oClosestFriendlyToEnemyInclRange='..oClosestFriendlyToEnemyInclRange.UnitId..M28UnitInfo.GetUnitLifetimeCount(oClosestFriendlyToEnemyInclRange)) end
                                 if iNearbyMassInCombatUnits < iAdjacentEnemyCombatThreat and iNearbyMassInCombatUnits < (iAvailableCombatThreat + iCommonZoneTargetFriendlySurfaceThreat)*0.5 then
                                     bConsolidateScenario2Units = true
                                     if bDebugMessages == true then LOG(sFunctionRef..': Will consolidate scenario 2 units rather than attacking, but still treat it as though we are attacking the target zone') end
