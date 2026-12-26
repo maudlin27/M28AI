@@ -7467,6 +7467,21 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
         else
             iCombatCategory = M28UnitInfo.refCategoryBattleship
         end
+        --Seraphim adjustment - get subhunters unless enemy both has torpedo bombers, and we are far behind on air, or we have built lots already
+        if oFactory:CanBuild('xss0304') and (not(M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbFarBehindOnAir]) or M28Team.tTeamData[iTeam][M28Team.refiEnemyTorpBombersThreat] == 0) then
+            local iT3SubLC = M28Conditions.GetTeamLifetimeBuildCount(iTeam, categories.xss0304)
+
+            if iT3SubLC >= 10 then
+                local iBSLC = M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryBattleship)
+                if iT3SubLC < 10 + 10 * iBSLC then
+                    if bDebugMessages == true then LOG(sFunctionRef..': Built lots of subhunters but also built some battleships so will switch combt category to subhunters') end
+                    iCombatCategory = categories.xss0304
+                end
+            else
+                if bDebugMessages == true then LOG(sFunctionRef..': Havent got lots of subhunters so will switch combt category to subhunters') end
+                iCombatCategory = categories.xss0304
+            end
+        end
 
         if bDebugMessages == true then
             LOG(sFunctionRef .. ': Finished getting combat category, iCurDestroyerAndBattlecruiser=' .. iCurDestroyerAndBattlecruiser .. '; iCurFrigates=' .. iCurFrigates .. '; iCurBattleships=' .. iCurBattleships..'; Lifetime battlecruiser count='..M28Conditions.GetLifetimeBuildCount(aiBrain, M28UnitInfo.refCategoryBattlecruiser)..'; iOtherT2T3Surface='..iOtherT2T3Surface)
@@ -7798,7 +7813,11 @@ function GetBlueprintToBuildForNavalFactory(aiBrain, oFactory)
             elseif iFactoryTechLevel == 2 or (M28Team.tTeamData[iTeam][M28Team.refiStuckMassByPondByTech][iPond][2] or 0) > 0 then
                 iCombatCategory = M28UnitInfo.refCategorySubmarine + M28UnitInfo.refCategoryFrigate
             else
-                iCombatCategory = M28UnitInfo.refCategoryDestroyer
+                if oFactory:CanBuild('xss0304') then
+                    iCombatCategory = categories.xss0304
+                else
+                    iCombatCategory = M28UnitInfo.refCategoryDestroyer + M28UnitInfo.refCategorySubmarine
+                end
             end
         end
     end
