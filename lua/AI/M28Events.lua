@@ -651,6 +651,10 @@ function OnUnitDeath(oUnit)
                                     end
                                 end
                             end
+                        elseif EntityCategoryContains(M28UnitInfo.refCategoryMAA * categories.HOVER, oUnit.UnitId) then
+                            for iTeam = 1, M28Team.iTotalTeamCount do
+                                if M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnit.EntityId] then M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnit.EntityId] = nil end
+                            end
                         end
 
                         --Fixed shields

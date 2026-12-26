@@ -6037,7 +6037,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                             if ConsiderBuildingCategory(iBackupAirToGroundCategory) then return sBPIDToBuild end
                         else
                             --Get torp bombers unless we have lots already
-                            if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500 then
+                            if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500
+                            and (M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2500 or M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 30)
+                            then
                                 if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                             end
                         end
@@ -6046,7 +6048,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                     if iClosestLandExp <= 500 or not(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbFarBehindOnAir]) then
                         --If we have land exp of our own and dist is >=350 and we need torp bombers to deal with enemy navy then dont get gunships afterall once we have a baisc threat level
                         if bDebugMessages == true then LOG(sFunctionRef..': enemy has approaching exp so will go and get gunship or bomber unless want torps instead') end
-                        if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide] then
+                        if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide]
+                        and (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 20)
+                        then
                             if bDebugMessages == true then LOG(sFunctionRef..': Will get torp bombers as land exp could be closer and we have some gunship threat') end
                             if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                         end
@@ -6688,14 +6692,18 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                                     if ConsiderBuildingCategory(iBackupAirToGroundCategory) then return sBPIDToBuild end
                                 else
                                     --Get torp bombers unless we have lots already
-                                    if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500 then
+                                    if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500
+                                            and (M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2500 or M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 30)
+                                    then
                                         if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber - categories.TECH3) then return sBPIDToBuild end
                                     end
                                 end
                             end
                         else
                             if iClosestLandExp <= 500 or not(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbFarBehindOnAir]) then
-                                if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide] then
+                                if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide]
+                                        and (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 20)
+                                then
                                     if bDebugMessages == true then LOG(sFunctionRef..': Will get torp bombers as the land exp could be closer and we have some gunship threat') end
                                     if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                                 end
@@ -6710,7 +6718,17 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                 --Torp bombers
                 if bDebugMessages == true then LOG(sFunctionRef..': Do we want torp bombers to kill enemy? refbNoAvailableTorpsForEnemies='..tostring(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies] or false)) end
                 if M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies] then
-                    if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                    --Consider gunships instead of torps if enemy has lots of hover-flak
+                    if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] < 2000 then
+                        if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                    elseif M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) == false and table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) >= 20 then
+                        if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] <= 25000 then
+                            ConsiderBuildingCategory(M28UnitInfo.refCategoryGunship)
+                        end
+                    else
+                        if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                    end
+
                 end
             else
                 --We have suitably high tech level to consider normal air production (and engineer production), or there are nearby threats that we want to build units to try and deal with
@@ -6789,7 +6807,11 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                         if tAdjWZTeamData[M28Map.subrefWZThreatEnemyVsSurface] > 0 and (M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbNoAvailableTorpsForEnemies] or iFactoryTechLevel == 1 or tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies]) then
                             if bDebugMessages == true then LOG(sFunctionRef..': Will try and build torp bombers (if non hover), or gunships, or failing that bombers') end
                             if not(tAdjWZTeamData[M28Map.subrefbWZOnlyHoverEnemies]) then
-                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                                if (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 10)
+                                        or (M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] < 2000) then
+                                    if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+
+                                end
                             end
                             if ConsiderBuildingCategory(iGunshipCategoryUnlessBombersBetter) then return sBPIDToBuild end
                             if ConsiderBuildingCategory(iBackupAirToGroundCategory) then return sBPIDToBuild end
@@ -6848,8 +6870,11 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                             LOG(sFunctionRef .. ': Our torp bomber threat=' .. M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] .. '; iNearbyEnemyNavalThreat=' .. iNearbyEnemyNavalThreat)
                         end
                         if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] < iNearbyEnemyNavalThreat * 1.5 then
-                            if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then
-                                return sBPIDToBuild
+                            if (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 10)
+                                    or (M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] < 2000) then
+                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then
+                                    return sBPIDToBuild
+                                end
                             end
                         end
                     end
@@ -6913,7 +6938,16 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                 if (M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies] or M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers]) then
                     --Are we far behind on air?
                     if M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbFarBehindOnAir] then
-                        if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2000 then
+
+                        if M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) == false and table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) >= 10 then
+                            if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] <= 2000 then
+
+                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryGunship) then return sBPIDToBuild end
+                            elseif iFactoryTechLevel >= 3 then
+                                if bDebugMessages == true then LOG(sFunctionRef..': Far behind and dont want torps so will get airaa instead of gunships') end
+                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryAirAA) then return sBPIDToBuild end
+                            end
+                        elseif M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2000 then
                             if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                         elseif iFactoryTechLevel >= 3 then
                             if bDebugMessages == true then LOG(sFunctionRef..': Far behind so will get airaa instead of torp bombers') end
@@ -6924,11 +6958,20 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                         if bDebugMessages == true then LOG(sFunctionRef..': Not far behind on air so will try and get more torp bombers') end
                         local iFactorWanted = 4
                         if iFactoryTechLevel <= 2 then iFactorWanted = 1.5 end
-                        if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2000 or M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbHaveAirControl] or M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * iFactorWanted then
+                        if M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) == false and table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) >= 10 then
+                            if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] <= 2000 or M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbHaveAirControl] or M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] * iFactorWanted then
+                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryGunship) then return sBPIDToBuild end
+
+                            elseif iFactoryTechLevel >= 3 then
+                                if bDebugMessages == true then LOG(sFunctionRef..': Will get more AirAA if lack air control as although we want torp bombers we dont have a high airaa vs torp bomber threat, and we lack air control') end
+                                if not(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbHaveAirControl]) and ConsiderBuildingCategory(M28UnitInfo.refCategoryAirAA) then return sBPIDToBuild end
+                                if ConsiderBuildingCategory(M28UnitInfo.refCategoryGunship) then return sBPIDToBuild end
+                            end
+                        elseif M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2000 or M28Team.tAirSubteamData[aiBrain.M28AirSubteam][M28Team.refbHaveAirControl] or M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurAirAAThreat] > M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * iFactorWanted then
                             if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                         elseif iFactoryTechLevel >= 3 then
-                            if bDebugMessages == true then LOG(sFunctionRef..': Will get more AirAA as although we want torp bombers we dont have a high airaa vs torp bomber threat, and we lack air control') end
-                            if ConsiderBuildingCategory(M28UnitInfo.refCategoryAirAA) then return sBPIDToBuild end
+                            if bDebugMessages == true then LOG(sFunctionRef..': Will get more AirAA if lack air control as although we want torp bombers we dont have a high airaa vs torp bomber threat, and we lack air control') end
+                            if not(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbHaveAirControl]) and ConsiderBuildingCategory(M28UnitInfo.refCategoryAirAA) then return sBPIDToBuild end
                             if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                         end
                     end
@@ -6975,7 +7018,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                     if bNearbyNavalThreat then
                         --Get bomber or gunship of any kind (torp bombers in preference to normal bombers)
                         if bDebugMessages == true then LOG(sFunctionRef..': Nearby naval threat, will get torps (or gunships or bombers if torps not an option') end
-                        if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                        if (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 10) then
+                            if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                        end
                         if ConsiderBuildingCategory(iGunshipCategoryUnlessBombersBetter) then return sBPIDToBuild end
                         if ConsiderBuildingCategory(iBackupAirToGroundCategory) then return sBPIDToBuild end
                     end
@@ -7046,7 +7091,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                                     if ConsiderBuildingCategory(iBackupAirToGroundCategory) then return sBPIDToBuild end
                                 else
                                     --Get torp bombers unless we have lots already
-                                    if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500 then
+                                    if M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 4500
+                                            and (M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] <= 2500 or M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 30)
+                                    then
                                         if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber - categories.TECH3) then return sBPIDToBuild end
                                     end
                                 end
@@ -7054,7 +7101,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                         else
                             if iClosestLandExp <= 500 or not(M28Team.tAirSubteamData[iAirSubteam][M28Team.refbFarBehindOnAir]) then
                                 if bDebugMessages == true then LOG(sFunctionRef..': Approaching land exp so will get gunships or bombers unless need torps for enemy navy') end
-                                if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide] then
+                                if iClosestLandExp >= 250 and M28Team.tAirSubteamData[iAirSubteam][M28Team.refbTooMuchGroundNavalAAForTorpBombers] and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] >= 5000 and M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurGunshipThreat] > math.min(20000, M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] * 0.25) and M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide] < M28Team.tLandSubteamData[aiBrain.M28LandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide]
+                                and (M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 20)
+                                then
                                     if bDebugMessages == true then LOG(sFunctionRef..': Will get torp bombers as land exp could be closer and we have some gunship threat') end
                                     if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                                 end
@@ -7157,7 +7206,9 @@ function GetBlueprintToBuildForAirFactory(aiBrain, oFactory)
                                 tLZOrWZTeamData = tLZOrWZData[M28Map.subrefLZTeamData][iTeam]
                             end
                             if M28Utilities.IsTableEmpty(tLZOrWZTeamData[M28Map.subrefTEnemyUnits]) == false then
-                                if M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies] then
+                                if M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies]
+                                and ((M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 10))
+                                then
                                     if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
                                 end
                                 if bDebugMessages == true then LOG(sFunctionRef..': Are enemy units in the PlateauOrPond '..tSubtable[M28Map.subrefiPlateauOrPond]..' Zone '..tSubtable[M28Map.subrefiLandOrWaterZoneRef]..' so will get gusnhip or bomber, bAirToGroundIsIneffective='..tostring(bAirToGroundIsIneffective or false)) end
@@ -8818,7 +8869,13 @@ function GetBlueprintToBuildForAircraftCarrier(aiBrain, oFactory)
             iCurrentConditionToTry = iCurrentConditionToTry + 1
             if M28Team.tAirSubteamData[iAirSubteam][M28Team.refbNoAvailableTorpsForEnemies] then
                 if bDebugMessages == true then LOG(sFunctionRef..': Want torp bombers') end
-                if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                if M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) or table.getn(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater]) <= 10
+                        or M28Team.tAirSubteamData[iAirSubteam][M28Team.subrefiOurTorpBomberThreat] < 2000
+                then
+                    if ConsiderBuildingCategory(M28UnitInfo.refCategoryTorpBomber) then return sBPIDToBuild end
+                else
+                    if ConsiderBuildingCategory(M28UnitInfo.refCategoryGunship) then return sBPIDToBuild end
+                end
             end
 
             --Build asf if lack air control

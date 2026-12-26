@@ -300,6 +300,7 @@ tAirSubteamData = {}
     refbNoRecentExpBomberAttackOrders = 'M28AExpBA' --true if we just sent any available exp bombers to rally last cycle and it's been a while sine they've fired (so can wait longer before considering new orders)
     refbTooMuchGroundNavalAAForTorpBombers = 'M28TooMuchAAForTorps' --true if have avoided targeting a water zone with torps due to groundAA threat in a water zone; see also refbNoAvailableTorpsForEnemies which is set to true if we havent attacked due to having insufficient torp bombers (so does similar role but decided not to try and combine/unpick the two for now)
     refbTooMuchAirAAForTorpBombers = 'M28TrpEnAAA' --true if have avoided targeting a water zone with our torp bombers due to airaa threat
+    reftoEnemyHoverFlakOnWater = 'M28EnHvFk' --[x] = entity ID, table of enemy hover-flak detected on water
     refbNoAvailableTorpsForEnemies = 'M28NoAvailTorps' --true if have enemy naval unit in a wz we want to defend, and we lack available torp bombers
     refbNoAirAAForCoreEnemies = 'M28NoAirAAAv' --true if we have no airaa units to manage or ran out of airaa when trying to attack enemy
     reftAirRallyPoint = 'M28ASTRally' --Contains the location of the air subteam's rally point
@@ -2389,6 +2390,13 @@ function AssignUnitToLandZoneOrPond(aiBrain, oUnit, bAlreadyUpdatedPosition, bAl
                             local iWaterZone = M28Map.tWaterZoneBySegment[iSegmentX][iSegmentZ]
                             if iWaterZone > 0 and EntityCategoryContains(M28UnitInfo.refCategoryAllAmphibiousAndNavy, oUnit.UnitId) then
                                 if bDebugMessages == true then LOG(sFunctionRef..': Will add unit to water zone') end
+                                --If not already assigned to a water zone then add to table
+                                if not(oUnit[M28UnitInfo.reftAssignedWaterZoneByTeam][aiBrain.M28Team]) and EntityCategoryContains(categories.HOVER * M28UnitInfo.refCategoryMAA, oUnit.UnitId) then
+                                    local iTeam = aiBrain.M28Team
+
+                                    if not(tTeamData[iTeam][reftoEnemyHoverFlakOnWater]) then tTeamData[iTeam][reftoEnemyHoverFlakOnWater] = {} end
+                                    tTeamData[iTeam][reftoEnemyHoverFlakOnWater][oUnit.EntityId] = oUnit
+                                end
                                 AddUnitToWaterZoneForBrain(aiBrain, oUnit, iWaterZone)
                             else
                                 local iPlateau, iLandZone

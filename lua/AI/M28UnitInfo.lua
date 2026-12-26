@@ -1477,7 +1477,7 @@ function GetCombatThreatRatingOld(tUnits, bEnemyUnits, bJustGetMassValue, bIndir
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
 end
 
-function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam)
+function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam, bIncreaseThreatIfHover)
     --tUnits key must contain [1] for one of the entries (i.e. assumes table of units is sequential numerical key) for performance reasons
 
     --Threat value depends on inputs:
@@ -1536,20 +1536,24 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
             else
                 iThreatRef = 12
             end
-        elseif bIncludeGroundToAir then iThreatRef = 13
+        elseif bIncludeGroundToAir then
+            if bIncreaseThreatIfHover then iThreatRef = 13
+            else
+                iThreatRef = 14
+            end
         elseif bIncludeAirToGround then
             if bIncludeNonCombatAir then
-                if bIncludeAirTorpedo then iThreatRef = 14
-                else iThreatRef = 15
+                if bIncludeAirTorpedo then iThreatRef = 15
+                else iThreatRef = 16
                 end
-            elseif bIncludeAirTorpedo then iThreatRef = 16
-            else iThreatRef = 17
+            elseif bIncludeAirTorpedo then iThreatRef = 17
+            else iThreatRef = 18
             end
         elseif bIncludeNonCombatAir then
-            if bIncludeAirTorpedo then iThreatRef = 18
-            else iThreatRef = 19
+            if bIncludeAirTorpedo then iThreatRef = 19
+            else iThreatRef = 20
             end
-        elseif bIncludeAirTorpedo then iThreatRef = 20
+        elseif bIncludeAirTorpedo then iThreatRef = 21
         else M28Utilities.ErrorHandler('Need to add code for this threat combination')
         end
 
@@ -1751,7 +1755,7 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
                             else
                                 iMassMod = 1 --Cruisers and T3 aircraft carriers have antiair as well as overlay antiair
                             end
-                                --QUIET+FAF - ACUs cant (unupgraded) shoot air units; LOUD they used to, in sandbox they didnt but have left in to be prudent
+                            --QUIET+FAF - ACUs cant (unupgraded) shoot air units; LOUD they used to, in sandbox they didnt but have left in to be prudent
                         elseif EntityCategoryContains(categories.OVERLAYANTIAIR, sCurUnitBP) == true and (M28Utilities.bLoudModActive or not(EntityCategoryContains(categories.COMMAND, sCurUnitBP)))  then
                             iMassMod = 0.04
                             if sCurUnitBP == 'ues0401' then iMassMod = 1 --atlantis misclassifiefd as not anti-air
@@ -1801,6 +1805,7 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
                                 end
                             end
                         end
+                        if bIncreaseThreatIfHover and EntityCategoryContains(categories.HOVER, sCurUnitBP) then iMassMod = iMassMod * 2 end
                     end
                 end
                 --Increase AA threat for structures

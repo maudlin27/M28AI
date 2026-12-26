@@ -7280,8 +7280,9 @@ function ManageTorpedoBombers(iTeam, iAirSubteam)
                                 tWZTeamData[M28Map.refiTimeOfLastTorpAttack] = GetGameTimeSeconds()
                                 if bDebugMessages == true then LOG(sFunctionRef..': will attack enemies in this water zone if any valid targets, is tEnemyTargets empty='..tostring(M28Utilities.IsTableEmpty(tEnemyTargets))) end
                                 if M28Utilities.IsTableEmpty(tEnemyTargets) == false then
-                                    --Double check the AA threat of assigned enemies isnt too much (redundancy for if our 'include adjacent zone' logic has added some units - will only abort if is significantly higher than what we wanted)
-                                    local iEnemyGroundAAThreat = M28UnitInfo.GetAirThreatLevel(tEnemyTargets, true, false, true, false, false, false)
+                                    --Double check the AA threat of assigned enemies isnt too much (increases threat of hover-flak, and also is a redundancy for if our 'include adjacent zone' logic has added some units - will only abort if is significantly higher than what we wanted)
+                                    --                                       GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam, bIncreaseThreatIfHover)
+                                    local iEnemyGroundAAThreat = M28UnitInfo.GetAirThreatLevel(tEnemyTargets, true, false,              true,               false,                  false,              false,                      false,      nil,            true)
                                     if bDebugMessages == true then LOG(sFunctionRef..': AA threat of all targets='..iEnemyGroundAAThreat..'; will abort if it is too high, iAAThreatThreshold='..iAAThreatThreshold) end
                                     if iEnemyGroundAAThreat > iAAThreatThreshold * 1.1 then
                                         if bDebugMessages == true then LOG(sFunctionRef..': Will abort the attack as totla enemy AA threat is more than we wanted') end

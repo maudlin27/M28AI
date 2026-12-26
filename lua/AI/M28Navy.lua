@@ -290,6 +290,7 @@ function UpdateUnitPositionsAndWaterZone(aiBrain, tUnits, iTeam, iRecordedWaterZ
                     --AddUnitToWaterZoneForBrain(aiBrain,        oUnit,      iWaterZone,      bIsEnemyAirUnit)
                     M28Team.AddUnitToWaterZoneForBrain(aiBrain, oUnitToAdd, iActualWaterZone, bAreAirUnits)
                 else
+                    if EntityCategoryContains(categories.HOVER * M28UnitInfo.refCategoryMAA, oUnitToAdd.UnitId) and M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnitToAdd.EntityId] then M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnitToAdd.EntityId] = nil end
                     --[[if bAreAirUnits then
                         --Add unit to table of air units without a plateau
                         M28Air.RecordEnemyAirUnitWithNoZone(iTeam, oUnitToAdd)
