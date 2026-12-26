@@ -2061,6 +2061,9 @@ function ManageSpecificWaterZone(aiBrain, iTeam, iPond, iWaterZone)
                                     table.insert(tUnavailableUnitsInThisWZ, oUnit)
                                 end
                                 RecordIfUnitWantsShieldOrStealth(oUnit)
+                            else
+                                if bDebugMessages == true then LOG(sFunctionRef..': Amphibious or naval unit whose category we dont recognise') end
+                                M28Utilities.ErrorHandler('Have amphibious or navy unit with an unrecognised category')
                             end
                         elseif EntityCategoryContains(categories.STRUCTURE, oUnit.UnitId) then
                             --Structure logic - handled separately e.g. via M28Factory for factories
