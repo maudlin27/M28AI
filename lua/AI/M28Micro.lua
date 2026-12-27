@@ -14,7 +14,7 @@ local M28ACU = import('/mods/M28AI/lua/AI/M28ACU.lua')
 local M28Economy = import('/mods/M28AI/lua/AI/M28Economy.lua')
 local XZDist = import('/lua/utilities.lua').XZDistanceTwoVectors
 local M28Team = import('/mods/M28AI/lua/AI/M28Team.lua')
-local M28Overseer = import('/mods/M28AI/lua/AI/M28Overseer.lua')
+--local M28Overseer = import('/mods/M28AI/lua/AI/M28Overseer.lua')
 local M28Air = import('/mods/M28AI/lua/AI/M28Air.lua')
 local NavUtils = M28Utilities.NavUtils
 local M28Land = import('/mods/M28AI/lua/AI/M28Land.lua')
@@ -548,7 +548,7 @@ function ConsiderDodgingShot(oUnit, oWeapon)
             local tUnitsToConsiderDodgeFor = {}
 
             function ConsiderAddingUnitToTable(oCurUnit, bIncludeBusyUnits)
-                if bDebugMessages == true then LOG(sFunctionRef..': Considering if we should add oCurUnit='..oCurUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oCurUnit)..'; Brain='..oCurUnit:GetAIBrain().Nickname..'; Unit state='..M28UnitInfo.GetUnitState(oCurUnit)..'; Special micro active='..tostring(oCurUnit[M28UnitInfo.refbSpecialMicroActive] or false)..'; Time='..GetGameTimeSeconds()..'; refiGameTimeToResetMicroActive='..(oCurUnit[M28UnitInfo.refiGameTimeToResetMicroActive] or 'nil')..'; are under fixed shield='..tostring(AreUnderFixedShield(oCurUnit) or false)) end
+                if bDebugMessages == true then LOG(sFunctionRef..': Considering if we should add oCurUnit='..oCurUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oCurUnit)..'; Brain='..oCurUnit:GetAIBrain().Nickname..'; Unit state='..M28UnitInfo.GetUnitState(oCurUnit)..'; Special micro active='..tostring(oCurUnit[M28UnitInfo.refbSpecialMicroActive] or false)..'; Time='..GetGameTimeSeconds()..'; refiGameTimeToResetMicroActive='..(oCurUnit[M28UnitInfo.refiGameTimeToResetMicroActive] or 'nil')..'; are under fixed shield='..tostring(M28Logic.IsTargetUnderShield(oWeapon.unit:GetAIBrain(), oUnit, nil, false, false, false, false, false) or false)) end
                 local aiBrain = oCurUnit:GetAIBrain()
                 --M28Easy - dont dodge unless damaged ACU dodging t1 arti fire
                 if aiBrain.M28AI and (not(aiBrain.M28Easy) or (oCurUnit[M28ACU.refbTreatingAsACU] and oCurUnit:GetHealthPercent() < 0.9 and EntityCategoryContains(M28UnitInfo.refCategoryIndirect * categories.TECH1, oUnit.UnitId))) and (not(aiBrain[refiMaxUnitsToDodgeMicroAtOnce]) or aiBrain[refiCurUnitsDodging] < aiBrain[refiMaxUnitsToDodgeMicroAtOnce]) and (bIncludeBusyUnits or (not(oCurUnit:IsUnitState('Upgrading')) and (not(oCurUnit[M28UnitInfo.refbSpecialMicroActive]) or oCurUnit[M28UnitInfo.refbLowerPriorityMicroActive]))) then
@@ -711,10 +711,10 @@ function ConsiderDodgingShot(oUnit, oWeapon)
                                     if not(oBP.SizeX) then oBP = __blueprints[oTarget.UnitId] end
                                     local iAverageSize = (oBP.SizeX + oBP.SizeZ) * 0.5
                                     local iExpectedTimeWanted = math.min(2.5, 0.4 + iAverageSize * 1.5 / oBP.Physics.MaxSpeed)
-                                    if bDebugMessages == true then LOG(sFunctionRef..': iAverageSize='..iAverageSize..'; Is unit underwater='..tostring(M28UnitInfo.IsUnitUnderwater(oTarget))..'; SizeY='..oBP.SizeY..'; Terrain height='..GetTerrainHeight(oTarget:GetPosition()[1], oTarget:GetPosition()[3])..'; Surface height='..GetSurfaceHeight(oTarget:GetPosition()[1], oTarget:GetPosition()[3])..'; water height='..M28Map.iMapWaterHeight..'; aoe='..(oWeaponBP.DamageRadius or 'nil')..'; oTarget max speed='..oBP.Physics.MaxSpeed..'; iTimeUntilImpact='..iTimeUntilImpact..'; iExpectedTimeWanted='..iExpectedTimeWanted..'; speed of oTarget='..M28UnitInfo.GetUnitSpeed(oTarget)) end
-                                    if iAverageSize < 0.89 or ((iTimeUntilImpact >= 2 or not(EntityCategoryContains(categories.EXPERIMENTAL, oUnit.UnitId)) and (iTimeUntilImpact > iExpectedTimeWanted) or (oTarget and iTimeUntilImpact >= 1.2 and oWeaponBP.Damage >= 300 and iTimeUntilImpact + 0.3 > iExpectedTimeWanted and oBP.Physics.MaxSpeed >= 4 and M28UnitInfo.GetUnitSpeed(oTarget) >= 2.5))) then
-                                        --Are we not underwater?
-                                        if not(M28UnitInfo.IsUnitUnderwater(oTarget)) then
+                                    if bDebugMessages == true then LOG(sFunctionRef..': iAverageSize='..iAverageSize..'; Is unit underwater='..tostring(M28UnitInfo.IsUnitUnderwater(oTarget))..'; SizeY='..oBP.SizeY..'; Terrain height='..GetTerrainHeight(oTarget:GetPosition()[1], oTarget:GetPosition()[3])..'; Surface height='..GetSurfaceHeight(oTarget:GetPosition()[1], oTarget:GetPosition()[3])..'; water height='..M28Map.iMapWaterHeight..'; aoe='..(oWeaponBP.DamageRadius or 'nil')..'; oTarget max speed='..oBP.Physics.MaxSpeed..'; iTimeUntilImpact='..iTimeUntilImpact..'; iExpectedTimeWanted='..iExpectedTimeWanted..'; speed of oTarget='..M28UnitInfo.GetUnitSpeed(oTarget)..'; Weapon aoe='..(oWeaponBP.DamageRadius or 'nil')) end
+                                    if iAverageSize < 0.89 or ((iTimeUntilImpact >= 2 or not(EntityCategoryContains(categories.EXPERIMENTAL, oUnit.UnitId))) and ((iTimeUntilImpact > iExpectedTimeWanted) or (oTarget and iTimeUntilImpact >= 1.2 and oWeaponBP.Damage >= 300 and iTimeUntilImpact + 0.3 > iExpectedTimeWanted and oBP.Physics.MaxSpeed >= 4 and M28UnitInfo.GetUnitSpeed(oTarget) >= 2.5))) then
+                                        --Are we not underwater? Or are a submarine dodging a shot with aoe?
+                                        if not(M28UnitInfo.IsUnitUnderwater(oTarget)) or (EntityCategoryContains(M28UnitInfo.refCategorySubmarine, oTarget.UnitId) and (oWeaponBP.DamageRadius or 0) > 1.2)  then
                                             --If dealing with an ACU then drastically reduce the dodge time so we can overcharge if we havent recently and have enemies in range and enough power
                                             if EntityCategoryContains(categories.COMMAND, oTarget.UnitId) then
                                                 if oTarget:IsUnitState('Teleporting') or (oTarget:IsUnitState('Upgrading') and M28UnitInfo.GetUnitHealthPercent(oTarget) >= 0.9 - oTarget:GetWorkProgress()) then

@@ -1655,6 +1655,8 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
 
+
+
     if M28Utilities.IsTableEmpty(oACU[reftPreferredUpgrades]) == false and oACU.HasEnhancement then
         local tObsoletePreRequisites = {}
         local bCheckForObsoletePrerequisites
@@ -1662,7 +1664,8 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
             LOG(sFunctionRef .. ': Considering upgrades already have for oACU ' .. oACU.UnitId .. M28UnitInfo.GetUnitLifetimeCount(oACU) .. ' owned by ' .. oACU:GetAIBrain().Nickname .. '; Upgrade count=' .. (oACU[refiUpgradeCount] or 'nil'))
         end
         if (oACU[refiUpgradeCount] or 0) > 0 then
-            for iEntry, sEnhancement in oACU[reftPreferredUpgrades] do
+            --Cycle through every enhancement, if ACU has it, then go through prerequisites
+            for sEnhancement, tEnhancement in oBP.Enhancements do
                 if oBP.Enhancements[sEnhancement].Prerequisite and oACU:HasEnhancement(sEnhancement) then
                     table.insert(tObsoletePreRequisites, oBP.Enhancements[sEnhancement].Prerequisite)
                     bCheckForObsoletePrerequisites = true
@@ -1682,6 +1685,7 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
         local iTableSize = table.getn(oACU[reftPreferredUpgrades])
 
         --First check if we have any upgrades that have prerequiites, in which case we want to remove those prerequisites first
+        if bDebugMessages == true then LOG(sFunctionRef..': About to cycle through table of ACU preferred upgrades to eliminate prerequisites, iTableSize='..iTableSize..'; bCheckForObsoletePrerequisites='..tostring(bCheckForObsoletePrerequisites)) end
         for iOrigIndex = 1, iTableSize do
             if oACU[reftPreferredUpgrades][iOrigIndex] then
                 if bDebugMessages == true then LOG(sFunctionRef..': Considering if the upgrade index '..iOrigIndex..' which is '..repru(oACU[reftPreferredUpgrades][iOrigIndex])..' is obsolete; Does ACU have this enhancement='..tostring(oACU:HasEnhancement(oACU[reftPreferredUpgrades][iOrigIndex]))..'; bCheckForObsoletePrerequisites='..tostring(bCheckForObsoletePrerequisites)..'; oACU[M28UnitInfo.reftiTimeOfLastEnhancementComplete]='..repru((oACU[M28UnitInfo.reftiTimeOfLastEnhancementComplete] or 'nil'))..'; oACU[M28UnitInfo.reftiTimeOfLastEnhancementComplete][oACU[reftPreferredUpgrades[iOrigIndex]]]='..(oACU[M28UnitInfo.reftiTimeOfLastEnhancementComplete][oACU[reftPreferredUpgrades[iOrigIndex]]] or 'nil')..'; Time='..GetGameTimeSeconds()) end
@@ -1694,6 +1698,7 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
                             if bDebugMessages == true then LOG(sFunctionRef..': Considering sPreRequisite='..sPreRequisite..'; If this equals this upgrade then will mark it as obsolete') end
                             if sPreRequisite == oACU[reftPreferredUpgrades][iOrigIndex] then
                                 bUpgradeIsObsolete = true
+                                if bDebugMessages == true then LOG(sFunctionRef..': Upgrade is obsolete') end
                                 break
                             end
                         end
@@ -1710,7 +1715,7 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
                             oACU[reftPreferredUpgrades][iRevisedIndex] = oACU[reftPreferredUpgrades][iOrigIndex];
                             oACU[reftPreferredUpgrades][iOrigIndex] = nil;
                         end
-                        if bDebugMessages == true then LOG(sFunctionRef..': We dont have this upgrade yet so will retain it') end
+                        if bDebugMessages == true then LOG(sFunctionRef..': We dont have this upgrade yet so will retain it, iOrigIndex='..iOrigIndex..'; iRevisedIndex='..iRevisedIndex) end
                     end
                 else
                     if bDebugMessages == true then LOG(sFunctionRef..': Clearing the upgrade '..oACU[reftPreferredUpgrades][iOrigIndex]) end
@@ -1735,6 +1740,7 @@ function RemovePreferredUpgradesThatWeAlreadyHave(oACU, oBP)
             end
         end
     end
+    if bDebugMessages == true then LOG(sFunctionRef..': End of code, oACU[reftPreferredUpgrades]='..repru(oACU[reftPreferredUpgrades])) end
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
 end
 
@@ -2088,6 +2094,13 @@ function GetUpgradePathForACU(oACU, bWantToDoTeleSnipe)
                     tRestrictedEnhancements[sUpgradeWanted] = true
                 end
             end
+            --[[if not(bInvalidUpgrade) then
+                --Check if we already have a better enhancement that has this as a prerequisite
+                for sUpgrade, tUpgrade in oBP.Enhancements do
+                    if tUpgrade.Prerequisite
+                end
+
+            end--]]
             if bInvalidUpgrade then
                 if bDebugMessages == true then LOG(sFunctionRef..': Considering restricted upgrade='..sUpgradeWanted..'; iUpgradeWanted='..iUpgradeWanted) end
                 if iUpgradeWanted <= 1 then
@@ -2158,10 +2171,10 @@ function GetUpgradePathForACU(oACU, bWantToDoTeleSnipe)
                 --LOUD support where ACU upgrades dont show as improving max radius
             else
                 local tsOtherUpgradeNames = {
-                'EXRipperBooster', --Cybran
-                'EXZephyrBooster', --UEF
-                'EXChronotronBooster', --Seraphim
-                'EXDisruptorrBooster', --Aeon
+                    'EXRipperBooster', --Cybran
+                    'EXZephyrBooster', --UEF
+                    'EXChronotronBooster', --Seraphim
+                    'EXDisruptorrBooster', --Aeon
                 }
                 for iPotentialUpgrade, sPotentialUpgrade in tsOtherUpgradeNames do
                     if oBP.Enhancements[sPotentialUpgrade] and not(tRestrictedEnhancements[sPotentialUpgrade]) then

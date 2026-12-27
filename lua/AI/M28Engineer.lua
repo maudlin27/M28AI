@@ -11248,6 +11248,7 @@ function GetBPToAssignToSMD(iPlateau, iLandZone, iTeam, tLZTeamData, bCoreZone, 
             local iHighestEnemyNormalNukeBuildRate = 1
             if M28Conditions.IsTableOfUnitsStillValid(M28Team.tTeamData[iTeam][M28Team.reftEnemyNukeLaunchers]) then
                 for iNuke, oNuke in M28Team.tTeamData[iTeam][M28Team.reftEnemyNukeLaunchers] do
+                    if bDebugMessages == true then LOG(sFunctionRef..': Considering enemy nuke oNuke='..oNuke.UnitId..M28UnitInfo.GetUnitLifetimeCount(oNuke)..'; FractionCompelte='..oNuke:GetFractionComplete()) end
                     if EntityCategoryContains(categories.BATTLESHIP, oNuke.UnitId) then
                         if bDebugMessages == true then LOG(sFunctionRef..': Battleship progress='..oNuke:GetWorkProgress()..'; GetNukeSiloAmmoCount='..oNuke:GetNukeSiloAmmoCount()) end
                         if oNuke:GetNukeSiloAmmoCount() > 0 then
@@ -11256,9 +11257,27 @@ function GetBPToAssignToSMD(iPlateau, iLandZone, iTeam, tLZTeamData, bCoreZone, 
                             iEnemyBattleshipNukes = iEnemyBattleshipNukes + 1
                         end
                     elseif EntityCategoryContains(categories.EXPERIMENTAL, oNuke.UnitId) then
-                        iEnemyNormalNukes = iEnemyNormalNukes + 8
+                        if oNuke:GetFractionComplete() >= 0.8 then
+                            iEnemyNormalNukes = iEnemyNormalNukes + 9
+                        elseif oNuke:GetFractionComplete() >= 0.4 then
+                            iEnemyNormalNukes = iEnemyNormalNukes + 8
+                        elseif oNuke:GetFractionComplete() <= 0.02 then
+                            --Ignore until enemy invested a bit of mass into it
+                            if bDebugMessages == true then LOG(sFunctionRef..': Enemy starting yolona, will ignore as low %') end
+                        elseif oNuke:GetFractionComplete() <= 0.05 then
+                            iEnemyNormalNukes = iEnemyNormalNukes + 1
+                            if bDebugMessages == true then LOG(sFunctionRef..': Enemy has yolona that is now partly complete') end
+                        else
+                            iEnemyNormalNukes = iEnemyNormalNukes + 2 + 6 * oNuke:GetFractionComplete() / 0.4
+                        end
                     else
-                        iEnemyNormalNukes = iEnemyNormalNukes + 1
+                        if oNuke:GetFractionComplete() >= 0.01 then
+                            if oNuke:GetFractionComplete() >= 0.05 then
+                                iEnemyNormalNukes = iEnemyNormalNukes + 1
+                            else
+                                iEnemyNormalNukes = iEnemyNormalNukes + 0.25
+                            end
+                        end
                         iHighestEnemyNormalNukeBuildRate = math.max(iHighestEnemyNormalNukeBuildRate, (oNuke:GetAIBrain()[M28Economy.refiBrainBuildRateMultiplier] or 1))
                     end
                     if oNuke.GetFractionComplete and oNuke:GetFractionComplete() >= 0.95 then
@@ -11315,22 +11334,23 @@ function GetBPToAssignToSMD(iPlateau, iLandZone, iTeam, tLZTeamData, bCoreZone, 
 
             if iSMDWanted <= 0 and (bObjectiveWantMoreSMD or (tLZTeamData[M28Map.refiTimeOfLastSMDPrioritisationRequest] and GetGameTimeSeconds() - tLZTeamData[M28Map.refiTimeOfLastSMDPrioritisationRequest] <= 360)) then iSMDWanted = 1 end
             if iSMDsWeHave >= iSMDWanted and iHighestEnemyNormalNukeBuildRate > 1.2 and ((iSMDsWeHave == 1 and iSMDsWithNoMissiles == 0) or (iSMDsWeHave > 1 and iSMDsWithNoMissiles < iSMDsWeHave)) and iEnemyNormalNukes > 0 and iSMDsWeHave < iEnemyNormalNukes * iHighestEnemyNormalNukeBuildRate then iSMDWanted = iSMDWanted + math.min(2, math.max(1, iEnemyNormalNukes * iHighestEnemyNormalNukeBuildRate)) end
-        if bDebugMessages == true then LOG(sFunctionRef..': iSMDsWeHave='..iSMDsWeHave..'; iSMDWanted='..iSMDWanted..'; iSMDsWithNoMissiles='..iSMDsWithNoMissiles) end
-        if iSMDsWeHave < iSMDWanted or (iSMDsWithNoMissiles > 0 and (bObjectiveCategory or iEnemyNormalNukes > 0) and iSMDWanted <= 1) then
-        if bHaveLowMass or iSMDsWeHave > 0 then iBPWanted = 150
-        elseif bWantMorePower then iBPWanted = 225
-        else iBPWanted = 300 end
-        if not(bCoreZone) and not(bObjectiveCategory) then iBPWanted = iBPWanted * 0.5 end
-        end
-            if iSMDsWithNoMissiles > 0 and (iSMDsWeHave >= iSMDWanted or iSMDsWeHave == iSMDsWithNoMissiles) and iUnderConstructionSMD ==0 and (bObjectiveCategory or iEnemyNormalNukes > 0) then
-        if bDebugMessages == true then LOG(sFunctionRef..': Want to assist SMD') end
-        --If have under construction SMD then finish it off
-        bAssistSMD = true
-        iBPWanted = math.max(150, iBPWanted * 3)
-        --first smd and enemy has nuke constructed - prioritise even more
-        if iSMDsWithNoMissiles == iSMDsWeHave and iEnemyNormalNukes > 0 and not(bEnemyNukeNotConstructed) and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossEnergy] > 500 then
-            iBPWanted = iBPWanted + 120
+            if bDebugMessages == true then LOG(sFunctionRef..': iSMDsWeHave='..iSMDsWeHave..'; iSMDWanted='..iSMDWanted..'; iSMDsWithNoMissiles='..iSMDsWithNoMissiles) end
+            if iSMDsWeHave < iSMDWanted or (iSMDsWithNoMissiles > 0 and (bObjectiveCategory or iEnemyNormalNukes > 0) and iSMDWanted <= 1) then
+                if bHaveLowMass or iSMDsWeHave > 0 then iBPWanted = 150
+                elseif bWantMorePower then iBPWanted = 225
+                else iBPWanted = 300
+                end
+                if not(bCoreZone) and not(bObjectiveCategory) then iBPWanted = iBPWanted * 0.5 end
             end
+            if iSMDsWithNoMissiles > 0 and (iSMDsWeHave >= iSMDWanted or iSMDsWeHave == iSMDsWithNoMissiles) and iUnderConstructionSMD ==0 and (bObjectiveCategory or iEnemyNormalNukes > 0) then
+                if bDebugMessages == true then LOG(sFunctionRef..': Want to assist SMD') end
+                --If have under construction SMD then finish it off
+                bAssistSMD = true
+                iBPWanted = math.max(150, iBPWanted * 3)
+                --first smd and enemy has nuke constructed - prioritise even more
+                if iSMDsWithNoMissiles == iSMDsWeHave and iEnemyNormalNukes > 0 and not(bEnemyNukeNotConstructed) and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossEnergy] > 500 then
+                    iBPWanted = iBPWanted + 120
+                end
             end
         end
     end

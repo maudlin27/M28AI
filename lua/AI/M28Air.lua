@@ -3741,7 +3741,7 @@ function DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOr
     --iEndPlateauOrZero: 0 if water zone
     --bIgnoreAirAAThreat - if this is true will only consider if groundAA threat, not airAA threat
     --iGroundAAThreatThreshold - if set, then will only avoid if has MAA above this levle (e.g. intended for gunships)
-    --bUsingTorpBombers - if this is true, and we want to avoid somewhere due to too much ground AA threat, then flag that we have a torp bomber shortfall
+    --bUsingTorpBombers - if this is true, and we want to avoid somewhere due to too much ground AA threat, then flag that we have a torp bomber shortfall; this also increases threat of hover-AA
 
     --bDoDetailedCheckForAA - if this is true then will calculate how close to the midpoint AA units are
     --bReturnGroundAAThreatInstead - if this is true will return the groundAA threat
@@ -3761,6 +3761,7 @@ function DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOr
     local iGroundAAThreat = 0
     local toGroundAAUnits
     if bReturnGroundAAUnitsAlongsideAAThreat then toGroundAAUnits = {} end
+    local bCheckForHoverFlak = bUsingTorpBombers and M28Utilities.IsTableEmpty(M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater])
 
     --Cycle through every relevant land and water zone along this path and calculate the threat
     --First do land zones
@@ -3875,7 +3876,9 @@ function DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOr
                                     end
 
                                     if bReturnGroundAAThreatInstead or bAssumeWontTargetInterimAAForDetailedCheck then
-                                        iCurUnitThreat = M28UnitInfo.GetAirThreatLevel({ oUnit }, true, false, true)
+                                        --                          GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam, bIncreaseThreatIfHover)
+                                        iCurUnitThreat = M28UnitInfo.GetAirThreatLevel({ oUnit }, true,     false,              true,                   nil,                nil,                nil,                nil,                nil,        bCheckForHoverFlak)
+
                                         --If interim AA that would normally cause us to abort, instead we should treat it as being worth double normal value since we will be ignoring it instead of attacking it
                                         if M28Utilities.IsTableEmpty(oUnit[M28Building.reftoShieldsProvidingCoverage]) == false or bAssumeWontTargetInterimAAForDetailedCheck then iCurUnitThreat = iCurUnitThreat * 2 end
                                         iGroundAAThreat = iGroundAAThreat + iCurUnitThreat
@@ -3989,7 +3992,18 @@ function DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOr
                         DetailedCheckIfTooMuchAAInInterimZone(tWZData, tWZTeamData, 0, iWaterZone, bSameZoneAsPositionOverride)
                     else
                         if (tWZTeamData[M28Map.subrefiThreatEnemyGroundAA] or 0) > 0 then
+                            --Increase threat for hover flak if torp bombers
                             iGroundAAThreat = iGroundAAThreat + tWZTeamData[M28Map.subrefiThreatEnemyGroundAA]
+                            if bCheckForHoverFlak then
+                                for sEntityId, oMAA in M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater] do
+                                    if oMAA[M28UnitInfo.reftAssignedWaterZoneByTeam][iTeam] == iWaterZone then
+                                        if M28UnitInfo.bCustomThreatFactor then iGroundAAThreat = iGroundAAThreat + (oMAA[M28UnitInfo.refiUnitMassCost] or M28UnitInfo.GetUnitMassCost(oMAA)) * M28UnitInfo.iThreatFactor
+                                        else iGroundAAThreat = iGroundAAThreat + (oMAA[M28UnitInfo.refiUnitMassCost] or M28UnitInfo.GetUnitMassCost(oMAA))
+                                        end
+                                    end
+                                end
+                            end
+
                             if bReturnGroundAAUnitsAlongsideAAThreat then --redundancy - not currently planning on using for this, only for detailed check
                                 local tGroundAAInZone = EntityCategoryFilterDown(M28UnitInfo.refCategoryGroundAA, tWZTeamData[M28Map.subrefTEnemyUnits])
                                 if M28Utilities.IsTableEmpty(tGroundAAInZone) == false then
@@ -7083,7 +7097,7 @@ function ManageTorpedoBombers(iTeam, iAirSubteam)
 
         if M28Utilities.IsTableEmpty(tiWaterZoneByDistance) == false or (M28Utilities.IsTableEmpty(M28Team.tAirSubteamData[iAirSubteam][M28Team.reftoPriorityTorpedoUnitTargets]) == false and M28Utilities.IsTableEmpty(tAvailableBombers) == false) then
             --Cycle through in order of distance
-            iTorpBomberThreat = M28UnitInfo.GetAirThreatLevel(tAvailableBombers, false, false, false, true, false, true, false) + M28UnitInfo.GetAirThreatLevel(tUnavailableUnits, false, false, false, true, false, true, false)
+            iTorpBomberThreat = M28UnitInfo.GetAirThreatLevel(tAvailableBombers, false,     false, false, true, false, true, false) + M28UnitInfo.GetAirThreatLevel(tUnavailableUnits, false, false, false, true, false, true, false)
 
             local iAAThreatThreshold
 
@@ -7113,7 +7127,8 @@ function ManageTorpedoBombers(iTeam, iAirSubteam)
                             iCurSegmentX, iCurSegmentZ = M28Map.GetPathingSegmentFromPosition(oPriority:GetPosition())
                             iTargetWZ = M28Map.tWaterZoneBySegment[iCurSegmentX][iCurSegmentZ]
                         end
-                        if iTargetWZ then bTooMuchAA = DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOrWaterZone, 0, iTargetWZ, false,      iAAThreatThreshold,     iAirAAThreatThreshold * 3, true, iAirSubteam)
+                        --                             DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOrWaterZone, iEndPlateauOrZero, iEndLandOrWaterZone, bIgnoreAirAAThreat, iGroundAAThreatThreshold, iAirAAThreatThreshold, bUsingTorpBombers, iAirSubteam, bDoDetailedCheckForAA, bReturnGroundAAThreatInstead, tOptionalStartMidpointAdjustForDetailedCheck, bReturnGroundAAUnitsAlongsideAAThreat, tOptionalEndMidpointAdjustForDetailedCheck, bOptionalIgnoreOppositeDirectionZones, bIncludeEnemyGroundAAInAirAAThreat, bAssumeWontTargetInterimAAForDetailedCheck, bIgnoreUnderwaterAA)
+                        if iTargetWZ then bTooMuchAA = DoesEnemyHaveAAThreatAlongPath(iTeam, iStartPlateauOrZero, iStartLandOrWaterZone, 0,                     iTargetWZ,          false,              iAAThreatThreshold,     iAirAAThreatThreshold * 3, true,            iAirSubteam)
                         else
                             bTooMuchAA = false
                         end
@@ -7280,8 +7295,9 @@ function ManageTorpedoBombers(iTeam, iAirSubteam)
                                 tWZTeamData[M28Map.refiTimeOfLastTorpAttack] = GetGameTimeSeconds()
                                 if bDebugMessages == true then LOG(sFunctionRef..': will attack enemies in this water zone if any valid targets, is tEnemyTargets empty='..tostring(M28Utilities.IsTableEmpty(tEnemyTargets))) end
                                 if M28Utilities.IsTableEmpty(tEnemyTargets) == false then
-                                    --Double check the AA threat of assigned enemies isnt too much (redundancy for if our 'include adjacent zone' logic has added some units - will only abort if is significantly higher than what we wanted)
-                                    local iEnemyGroundAAThreat = M28UnitInfo.GetAirThreatLevel(tEnemyTargets, true, false, true, false, false, false)
+                                    --Double check the AA threat of assigned enemies isnt too much (increases threat of hover-flak, and also is a redundancy for if our 'include adjacent zone' logic has added some units - will only abort if is significantly higher than what we wanted)
+                                    --                                       GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam, bIncreaseThreatIfHover)
+                                    local iEnemyGroundAAThreat = M28UnitInfo.GetAirThreatLevel(tEnemyTargets, true, false,              true,               false,                  false,              false,                      false,      nil,            true)
                                     if bDebugMessages == true then LOG(sFunctionRef..': AA threat of all targets='..iEnemyGroundAAThreat..'; will abort if it is too high, iAAThreatThreshold='..iAAThreatThreshold) end
                                     if iEnemyGroundAAThreat > iAAThreatThreshold * 1.1 then
                                         if bDebugMessages == true then LOG(sFunctionRef..': Will abort the attack as totla enemy AA threat is more than we wanted') end

@@ -651,6 +651,10 @@ function OnUnitDeath(oUnit)
                                     end
                                 end
                             end
+                        elseif EntityCategoryContains(M28UnitInfo.refCategoryMAA * categories.HOVER, oUnit.UnitId) then
+                            for iTeam = 1, M28Team.iTotalTeamCount do
+                                if M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnit.EntityId] then M28Team.tTeamData[iTeam][M28Team.reftoEnemyHoverFlakOnWater][oUnit.EntityId] = nil end
+                            end
                         end
 
                         --Fixed shields
@@ -3246,7 +3250,7 @@ function OnConstructed(oEngineer, oJustBuilt)
                                 if oLeastMassNonParagonBrain then
                                     ForkThread(M28Team.TransferUnitsToPlayer, { oJustBuilt }, oLeastMassNonParagonBrain:GetArmyIndex(), false)
                                 end
-                            elseif oJustBuilt:GetBlueprint().General.UpgradesTo then
+                            elseif oJustBuilt:GetBlueprint().General.UpgradesTo and not(oJustBuilt:GetBlueprint().General.UpgradesTo == '') then
                                 ForkThread(M28Economy.UpgradeUnit, oJustBuilt, true)
                             end
                         end
@@ -4000,7 +4004,7 @@ function OnCreate(oUnit, bIgnoreMapSetup)
 
                             --If we have paragon and unit can upgrade (e.g. we have just had units xfer to us from teammate) then start upgrade
                             if oUnit:GetAIBrain()[M28Economy.refbBuiltParagon] then
-                                if oUnit:GetBlueprint().General.UpgradesTo then
+                                if not(oUnit:GetBlueprint().General.UpgradesTo or '') == '' then
                                     ForkThread(M28Economy.UpgradeUnit, oUnit, true)
                                 end
                             end
