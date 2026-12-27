@@ -1490,7 +1490,7 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
 
 
 
-    if bDebugMessages == true then LOG(sFunctionRef..': About to check if table is empty. bIncludeAirToAir='..tostring(bIncludeAirToAir)..'; bIncludeAirToGround='..tostring(bIncludeAirToGround or false)) end
+    if bDebugMessages == true then LOG(sFunctionRef..': About to check if table is empty. bIncludeAirToAir='..tostring(bIncludeAirToAir)..'; bIncludeAirToGround='..tostring(bIncludeAirToGround or false)..'; bIncludeGroundToAir='..tostring(bIncludeGroundToAir or false)..'; bIncreaseThreatIfHover='..tostring(bIncreaseThreatIfHover or false)) end
 
     if tUnits[1].UnitId then
         if bIncludeAirTorpedo == nil then bIncludeAirTorpedo = bIncludeAirToGround end
@@ -1537,9 +1537,9 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
                 iThreatRef = 12
             end
         elseif bIncludeGroundToAir then
-            if bIncreaseThreatIfHover then iThreatRef = 13
+            if bIncreaseThreatIfHover then iThreatRef = 14
             else
-                iThreatRef = 14
+                iThreatRef = 13
             end
         elseif bIncludeAirToGround then
             if bIncludeNonCombatAir then
@@ -1564,15 +1564,16 @@ function GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGround
             11 ['210010'] = { true, false, false, true, false}, --Air excluding air to ground (i.e. excluding torp bombers as well)
             12 ['210000'] = { true, false, false, false, false }, --Air AA
 
-            13 ['201000'] = { false, true, false, false, false }, --Ground AA
-            14 ['200111'] = { false, false, true, true, true }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
-            15 ['200110'] = { false, false, true, true, false }, --Air to gorund and non-combat
-            16 ['200101'] = { false, false, true, false, true }, --Bombers and torpedo bombers
-            17 ['200100'] = { false, false, true, false, false }, --Air to ground
+            13 ['2010000'] = { false, true, false, false, false, false }, --Ground AA
+            14 ['2010001'] = { false, true, false, false, false, true }, --Ground AA, with increase for hoverAA
+            15 ['200111'] = { false, false, true, true, true }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
+            16 ['200110'] = { false, false, true, true, false }, --Air to gorund and non-combat
+            17 ['200101'] = { false, false, true, false, true }, --Bombers and torpedo bombers
+            18 ['200100'] = { false, false, true, false, false }, --Air to ground
 
-            18 ['200011'] = { false, false, false, true, true}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
-            19 ['200010'] = { false, false, false, true, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
-            20 ['200001'] = {false, false, false, false, true,}, --Torpedo bombers
+            19 ['200011'] = { false, false, false, true, true}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
+            20 ['200010'] = { false, false, false, true, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
+            21 ['200001'] = {false, false, false, false, true,}, --Torpedo bombers
             --]]
 
 
@@ -2004,35 +2005,38 @@ function CalculateBlueprintThreatsByType()
             11 ['210010'] = { true, false, false, true, false}, --Air excluding air to ground (i.e. excluding torp bombers as well)
             12 ['210000'] = { true, false, false, false, false }, --Air AA
 
-            13 ['201000'] = { false, true, false, false, false }, --Ground AA
-            14 ['200111'] = { false, false, true, true, true }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
-            15 ['200110'] = { false, false, true, true, false }, --Air to gorund and non-combat
-            16 ['200101'] = { false, false, true, false, true }, --Bombers and torpedo bombers
-            17 ['200100'] = { false, false, true, false, false }, --Air to ground
+            13 ['2010000'] = { false, true, false, false, false, false }, --Ground AA
+            14 ['2010001'] = { false, true, false, false, false, true }, --Ground AA with increase for hover
+            15 ['200111'] = { false, false, true, true, true }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
+            16 ['200110'] = { false, false, true, true, false }, --Air to gorund and non-combat
+            17 ['200101'] = { false, false, true, false, true }, --Bombers and torpedo bombers
+            18 ['200100'] = { false, false, true, false, false }, --Air to ground
 
-            18 ['200011'] = { false, false, false, true, true}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
-            19 ['200010'] = { false, false, false, true, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
-            20 ['200001'] = {false, false, false, false, true,}, --Torpedo bombers
+            19 ['200011'] = { false, false, false, true, true}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
+            20 ['200010'] = { false, false, false, true, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
+            21 ['200001'] = {false, false, false, false, true,}, --Torpedo bombers
             --]]
 
         --{bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo}
         local tiAirThreatTypes = {
-            [8] = { true, false, true, true, true }, --Air threat (general)
-            [9] = { true, false, true, true, false }, --Air threat (general)
-            [10] = { true, false, false, true, true}, --Air excluding air to ground (but including torp bombers) - i.e. 'air excluding dangerous to land tanks on land'
-            [11] = { true, false, false, true, false}, --Air excluding air to ground (i.e. excluding torp bombers as well)
-            [12] = { true, false, false, false, false }, --Air AA
+            [8] = { true, false, true, true, true, false }, --Air threat (general)
+            [9] = { true, false, true, true, false, false }, --Air threat (general)
+            [10] = { true, false, false, true, true, false}, --Air excluding air to ground (but including torp bombers) - i.e. 'air excluding dangerous to land tanks on land'
+            [11] = { true, false, false, true, false, false}, --Air excluding air to ground (i.e. excluding torp bombers as well)
+            [12] = { true, false, false, false, false, false }, --Air AA
 
-            [13] = { false, true, false, false, false }, --Ground AA
-            [14] = { false, false, true, true, true }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
-            [15] = { false, false, true, true, false }, --Air to gorund and non-combat
-            [16] = { false, false, true, false, true }, --Bombers and torpedo bombers
-            [17] = { false, false, true, false, false }, --Air to ground
+            [13] = { false, true, false, false, false, false }, --Ground AA
+            [14] = { false, true, false, false, false, true }, --Ground AA, with increase for hoverAA
+            [15] = { false, false, true, true, true, false }, --Air to ground and non-combat; note: The code will set TorpBombers to equal the airtoground value if it's nil, hence use of code ending 111
+            [16] = { false, false, true, true, false, false }, --Air to gorund and non-combat
+            [17] = { false, false, true, false, true, false }, --Bombers and torpedo bombers
+            [18] = { false, false, true, false, false, false }, --Air to ground
 
-            [18] = { false, false, false, true, true}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
-            [19] = { false, false, false, true, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
-            [20] = {false, false, false, false, true,}, --Torpedo bombers
+            [19] = { false, false, false, true, true, false}, --Used to get non-AA non-Air to ground (excl torp bomber) air, e.g. intended for land zones to determine 'other'/less important air
+            [20] = { false, false, false, true, false, false}, --Used to get non-AA non-Air to ground air, e.g. intended for water zones to determine 'other'/less important air
+            [21] = {false, false, false, false, true, false}, --Torpedo bombers
         }
+
 
         for iRef, tValue in tiLandAndNavyThreatTypes do
             tiThreatRefsCalculated[iRef] = true
@@ -2045,7 +2049,7 @@ function CalculateBlueprintThreatsByType()
 
         function RecordBlueprintThreatValues(oBP, sUnitId)
 
-            tUnitThreatByIDAndType[sUnitId] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
+            tUnitThreatByIDAndType[sUnitId] = {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}
             if bDebugMessages == true then LOG(sFunctionRef..': About to consider different land threat values for unit '..sUnitId..' Name='..(oBP.General.UnitName or 'nil')) end
             for iRef, tConditions in tiLandAndNavyThreatTypes do
                 --GetCombatThreatRating(tUnits, bEnemyUnits, bJustGetMassValue, bIndirectFireThreatOnly, bAntiNavyOnly, bAddAntiNavy, bSubmersibleOnly, bLongRangeThreatOnly, bBlueprintThreat)
@@ -2055,8 +2059,8 @@ function CalculateBlueprintThreatsByType()
             if bDebugMessages == true then LOG(sFunctionRef..': Finished calculating land threat values for '..(oBP.General.UnitName or 'nil')..', result='..reprs(tUnitThreatByIDAndType[sUnitId])) end
 
             for iRef, tConditions in tiAirThreatTypes do
-                --GetAirThreatLevel(tUnits, bEnemyUnits, bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat)
-                tUnitThreatByIDAndType[sUnitId][iRef] = GetAirThreatLevel({ {['UnitId']=sUnitId }}, false, tConditions[1], tConditions[2], tConditions[3], tConditions[4], tConditions[5], true)
+                --                                      GetAirThreatLevel(tUnits,                           bEnemyUnits,       bIncludeAirToAir, bIncludeGroundToAir, bIncludeAirToGround, bIncludeNonCombatAir, bIncludeAirTorpedo, bBlueprintThreat, bRecordByTeam,           bIncreaseThreatIfHover)
+                tUnitThreatByIDAndType[sUnitId][iRef] = GetAirThreatLevel({ {['UnitId']=sUnitId }}, false, tConditions[1],  tConditions[2],         tConditions[3],         tConditions[4],     tConditions[5], true,       false,      tConditions[6])
             end
             if bDebugMessages == true then LOG(sFunctionRef..': Finished calculating air threat values, result of land and air for '..(oBP.General.UnitName or 'nil')..'='..reprs(tUnitThreatByIDAndType[sUnitId])) end
         end
