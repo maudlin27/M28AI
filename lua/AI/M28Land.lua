@@ -5907,9 +5907,11 @@ function ManageCombatUnitsInLandZone(tLZData, tLZTeamData, iTeam, iPlateau, iLan
             function SuicideUnitIntoEnemyStructure(oUnit)
                 --Consider running from nearby enemy engineers
                 local bRunningFromEngi = false
+                if bDebugMessages == true then LOG(sFunctionRef..': Is tEnemyEngineers empty='..tostring(M28Utilities.IsTableEmpty(tEnemyEngineers))..'; oUnit[M28UnitInfo.refiLastWeaponEvent]='..(oUnit[M28UnitInfo.refiLastWeaponEvent] or 'nil')) end
                 if M28Utilities.IsTableEmpty(tEnemyEngineers) == false and oUnit[M28UnitInfo.refiLastWeaponEvent] then
-                    if bDebugMessages == true then LOG(sFunctionRef..': Time since unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' fired its weapon last='..GetGameTimeSeconds() -oUnit[M28UnitInfo.refiLastWeaponEvent]..'; Time between IF shots='..oUnit[M28UnitInfo.refiTimeBetweenIFShots]) end
-                    if GetGameTimeSeconds() - oUnit[M28UnitInfo.refiLastWeaponEvent] < oUnit[M28UnitInfo.refiTimeBetweenIFShots] - 2.1 then
+                    local iMaxTimeBetweenShotsAllowed = math.max(4, oUnit[M28UnitInfo.refiTimeBetweenIFShots] - 2.1)
+                    if bDebugMessages == true then LOG(sFunctionRef..': Time since unit '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' fired its weapon last='..GetGameTimeSeconds() -oUnit[M28UnitInfo.refiLastWeaponEvent]..'; Time between IF shots='..oUnit[M28UnitInfo.refiTimeBetweenIFShots]..'; iMaxTimeBetweenShotsAllowed='..iMaxTimeBetweenShotsAllowed) end
+                    if GetGameTimeSeconds() - oUnit[M28UnitInfo.refiLastWeaponEvent] < iMaxTimeBetweenShotsAllowed then
                         local oNearestEngineerToUnit = M28Utilities.GetNearestUnit(tEnemyEngineers, oUnit:GetPosition())
                         local iEngiBuildRange = math.max(4, (oNearestEngineerToUnit:GetBlueprint().Economy.MaxBuildDistance or 5)) + 1 --+1 to allow for unit sizes
                         local iDistToNearestEngi = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oNearestEngineerToUnit:GetPosition())
