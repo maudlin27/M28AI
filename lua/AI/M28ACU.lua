@@ -8107,6 +8107,7 @@ function GetACUOrder(aiBrain, oACU)
                                                                                                                                                 end
                                                                                                                                             end
                                                                                                                                         end
+                                                                                                                                    elseif bDebugMessages == true and oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefoOrderUnitTarget].CachePosition then LOG(sFunctionRef..': Reclaim wreck position that are targeting='..repru(oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefoOrderUnitTarget].CachePosition)..'; Dist to ACU position='..M28Utilities.GetDistanceBetweenPositions(oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefoOrderUnitTarget].CachePosition, oACU:GetPosition())..'; IsDestroyed='..tostring(IsDestroyed(oACU[M28Orders.reftiLastOrders][1][M28Orders.subrefoOrderUnitTarget])))
                                                                                                                                     end
                                                                                                                                 end
                                                                                                                             end
