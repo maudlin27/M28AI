@@ -2696,6 +2696,62 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
                 end
             end
         end
+        --Naval map where have low mass and are adjacent to water zone - save mass in core base
+        if bDebugMessages == true then LOG(sFunctionRef..': Checking if want to save mass for navy, bHaveLowMass='..tostring(bHaveLowMass)..'; subrefiHighestFriendlyNavalFactoryTech='..M28Team.tTeamData[iTeam][M28Team.subrefiHighestFriendlyNavalFactoryTech]..'; subrefbDangerousEnemiesInThisLZ='..tostring(tLZTeamData[M28Map.subrefbDangerousEnemiesInThisLZ])..'; Is subrefAdjacentWaterZones empty='..tostring(M28Utilities.IsTableEmpty(tLZData[M28Map.subrefAdjacentWaterZones]))..'; subrefiHighestEnemyNavyTech='..M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyNavyTech]..'; refiAllyMobileDFThreatNearOurSide='..M28Team.tLandSubteamData[iLandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide]..'; refiEnemyMobileDFThreatNearOurSide='..M28Team.tLandSubteamData[iLandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide]..'; refiOurHighestNavalFactoryTech='..aiBrain[M28Economy.refiOurHighestNavalFactoryTech]) end
+        if not(bSaveMassForT3OrEnemyTurtling) and M28Team.tTeamData[iTeam][M28Team.subrefiHighestFriendlyNavalFactoryTech] >= 1 and not(tLZTeamData[M28Map.subrefbDangerousEnemiesInThisLZ]) and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefAdjacentWaterZones]) == false and tLZTeamData[M28Map.subrefLZbCoreBase] and M28Team.tTeamData[iTeam][M28Team.subrefiHighestEnemyNavyTech] >= 1
+                and (bHaveLowMass or M28Team.tTeamData[iTeam][M28Team.subrefiTeamAverageMassPercentStored] <= 0.1)
+                and M28Team.tLandSubteamData[iLandSubteam][M28Team.refiAllyMobileDFThreatNearOurSide] > 1.5 * M28Team.tLandSubteamData[iLandSubteam][M28Team.refiEnemyMobileDFThreatNearOurSide]
+                and aiBrain[M28Economy.refiOurHighestNavalFactoryTech] >= 1
+        then
+            --still get land if we can path by land to enemy and we are the closest player on our team to that enemy
+            if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to save mass for navy, refbCanPathToEnemyBaseWithLand='..tostring(aiBrain[M28Map.refbCanPathToEnemyBaseWithLand])) end
+            if aiBrain[M28Map.refbCanPathToEnemyBaseWithLand] then
+                local bAreMainLandSlot = false
+                local iNearestEnemyIsland = NavUtils.GetLabel(M28Map.refPathingTypeLand, tLZTeamData[M28Map.reftClosestEnemyBase])
+                if not(iNearestEnemyIsland == tLZData[M28Map.subrefLZIslandRef]) then bAreMainLandSlot = false
+                else
+                    local iPlayersOnTeam = table.getn(M28Team.tTeamData[iTeam][M28Team.subreftoFriendlyHumanAndAIBrains])
+                    if iPlayersOnTeam == 1 then bAreMainLandSlot = true
+                    else
+                        local iTravelDistToEnemy = (M28Utilities.GetTravelDistanceBetweenPositions(M28Map.GetPlayerStartPosition(aiBrain), tLZTeamData[M28Map.reftClosestEnemyBase], M28Map.refPathingTypeLand) or 1000)
+                        if iTravelDistToEnemy < 1000 then
+                            bAreMainLandSlot = true
+                            if bDebugMessages == true then LOG(sFunctionRef..': iTravelDistToEnemy='..iTravelDistToEnemy..'; Will cycle through each other brain to check if any of them are closer to nearest enemy') end
+                            for iBrain, oBrain in M28Team.tTeamData[iTeam][M28Team.subreftoFriendlyHumanAndAIBrains] do
+                                if not(oBrain == aiBrain) then
+                                    if bDebugMessages == true then LOG(sFunctionRef..': Considering teammate oBrain='..oBrain.Nickname..'; Travel dist for this teammate='..(M28Utilities.GetTravelDistanceBetweenPositions(M28Map.GetPlayerStartPosition(oBrain), tLZTeamData[M28Map.reftClosestEnemyBase], M28Map.refPathingTypeLand) or 999)) end
+                                    if iTravelDistToEnemy > (M28Utilities.GetTravelDistanceBetweenPositions(M28Map.GetPlayerStartPosition(oBrain), tLZTeamData[M28Map.reftClosestEnemyBase], M28Map.refPathingTypeLand) or 999) then
+                                        bAreMainLandSlot = false
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                if bDebugMessages == true then LOG(sFunctionRef..': bAreMainLandSlot='..tostring(bAreMainLandSlot)) end
+                if not(bAreMainLandSlot) then
+                    --Is there a high value pond in an adjacent water zone?
+
+                    if M28Utilities.IsTableEmpty(tLZData[M28Map.subrefAdjacentWaterZones]) == false then
+                        local iAdjWZ, iPond
+                        for iEntry, tSubtable in tLZData[M28Map.subrefAdjacentWaterZones] do
+                            iAdjWZ = tSubtable[M28Map.subrefAWZRef]
+                            iPond = M28Map.tiPondByWaterZone[iAdjWZ]
+                            if bDebugMessages == true then LOG(sFunctionRef..': Considering iAdjWZ='..iAdjWZ..'; Pond value='..(M28Team.tTeamData[iTeam][M28Team.refiPriorityPondValues][iPond] or 'nil')) end
+                            if (M28Team.tTeamData[iTeam][M28Team.refiPriorityPondValues][iPond] or 0) >= 14 then
+                                bSaveMassForT3OrEnemyTurtling = true
+                                if bDebugMessages == true then LOG(sFunctionRef..': Will save mass so we can build navy') end
+                                break
+                            end
+                        end
+                    end
+                end
+            else
+                if bDebugMessages == true then LOG(sFunctionRef..': Cant path by land but we have navy so will save mass for navy') end
+                bSaveMassForT3OrEnemyTurtling = true
+            end
+        end
 
         --Seraphim high priority land scouts at start for 'lurker' mode - decided to remove as after testing M28 did significantly worse on polar depression 1v1 with RNG (with this, it got crushed by 1.1 RNG; wtihout it, it crushed RNG)
         --Decided to reintroduce in v331 but with some extra conditions (require land pathability, cap selens at 5, require 4 units to have been built first); also selens were bugged before so mightve done less damage, and against humans hopefully will impact player apm
@@ -4588,8 +4644,10 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
         --Want factories to have a lifetime build count of indirect fire units
         iCurrentConditionToTry = iCurrentConditionToTry + 1
         if not(bHaveLowMass) and (oFactory[refiTotalBuildCount] <= 5 or aiBrain:GetEconomyStoredRatio('MASS') >= 0.2 or aiBrain:GetEconomyStored('MASS') >= 400 or iFactoryTechLevel >= 2 or not(tLZData[M28Map.subrefLZIslandRef] == NavUtils.GetLabel(M28Map.refPathingTypeLand, tLZTeamData[M28Map.reftClosestFriendlyBase]))) and ((bCanPathToEnemyWithLand and M28Conditions.GetFactoryLifetimeCount(oFactory, M28UnitInfo.refCategoryIndirect, false) < 5) or (not(bCanPathToEnemyWithLand) and M28Conditions.GetFactoryLifetimeCount(oFactory, M28UnitInfo.refCategoryIndirect, false) < 1)) then
-            if bDebugMessages == true then LOG(sFunctionRef..': Factory lifetime indirect build count is low so will get indirect') end
-            if ConsiderBuildingCategory(M28UnitInfo.refCategoryIndirect) then return sBPIDToBuild end
+            if not(bSaveMassForT3OrEnemyTurtling) or aiBrain:GetEconomyStoredRatio('MASS') >= 0.1 or M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryIndirect * M28Utilities.ConvertTechLevelToCategory(iFactoryTechLevel)) < 2 then
+                if bDebugMessages == true then LOG(sFunctionRef..': Factory lifetime indirect build count is low so will get indirect') end
+                if ConsiderBuildingCategory(M28UnitInfo.refCategoryIndirect) then return sBPIDToBuild end
+            end
         end
 
         --Build more units if we are overflowing mass and dont have many units in cur land zone

@@ -1412,12 +1412,18 @@ function GetOverchargeTarget(tLZData, aiBrain, oUnitWithOvercharge, bOnlyConside
                     if bDebugMessages == true then LOG(sFunctionRef..': Have a mobile or PD unit in range that will do enough damage to, oOverchargeTarget='..oOverchargeTarget.UnitId..M28UnitInfo.GetUnitLifetimeCount(oOverchargeTarget)) end
                 else
                     --Check we aren't running before considering whether to target walls or T2 PDs
+                    if bDebugMessages == true then LOG(sFunctionRef..': refiTimeLastWantedToRun='..GetGameTimeSeconds() - (oUnitWithOvercharge[M28ACU.refiTimeLastWantedToRun] or -30)) end
                     if GetGameTimeSeconds() - (oUnitWithOvercharge[M28ACU.refiTimeLastWantedToRun] or -30) >= 30 then
                         --No decent combat targets; Check for lots of walls that might be blocking our path (dont reduce ACU range given these are structures)
                         --Only consider overcharging walls if no enemies within our combat range + 3
+                        if bDebugMessages == true then
+                            if M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZPlayerWallSegments]) then LOG(sFunctionRef..': subrefLZPlayerWallSegments is empty')
+                            else LOG(sFunctionRef..': subrefLZPlayerWallSegments isnt empty, refbOnlyOverchargeHighValueTargets='..tostring(oUnitWithOvercharge[M28ACU.refbOnlyOverchargeHighValueTargets] or false)..'; Size of subrefLZPlayerWallSegments empty='..table.getn(tLZData[M28Map.subrefLZPlayerWallSegments])) end
+                        end
                         if not(oUnitWithOvercharge[M28ACU.refbOnlyOverchargeHighValueTargets]) and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZPlayerWallSegments]) == false and table.getn(tLZData[M28Map.subrefLZPlayerWallSegments]) >= 9 then
                             local tAllEnemies = aiBrain:GetUnitsAroundPoint(M28UnitInfo.refCategoryMobileLand + M28UnitInfo.refCategoryStructure + M28UnitInfo.refCategoryNavalSurface, tUnitPosition, math.min(iMaxSearchDistance, iACURange + 3), 'Enemy')
-                            if M28Utilities.IsTableEmpty(tAllEnemies) then
+                            if bDebugMessages == true then LOG(sFunctionRef..': Is tAllEnemies empty='..tostring(M28Utilities.IsTableEmpty(tAllEnemies))) end
+                            if M28Utilities.IsTableEmpty(tAllEnemies) or (table.getn(tAllEnemies) <= 3 and M28Utilities.IsTableEmpty(EntityCategoryFilterDown(categories.DIRECTFIRE + categories.INDIRECTFIRE + categories.SHIELD - categories.SCOUT, tAllEnemies)) and M28UnitInfo.GetMassCostOfUnits(tAllEnemies) < 800) then
                                 tEnemyUnits = aiBrain:GetUnitsAroundPoint(M28UnitInfo.refCategoryWall, tUnitPosition, iACURange, 'Enemy')
                                 if bDebugMessages == true then LOG(sFunctionRef..': iMostMassDamage='..iMostMassDamage..'; so will check for walls and other structure targets; is table of wall units empty='..tostring(M28Utilities.IsTableEmpty(tEnemyUnits))) end
                                 if M28Utilities.IsTableEmpty(tEnemyUnits) == false and table.getn(tEnemyUnits) >= 5 then
@@ -1444,11 +1450,11 @@ function GetOverchargeTarget(tLZData, aiBrain, oUnitWithOvercharge, bOnlyConside
                                         iMostMassDamage = 0
                                         oMostMassDamage = nil
                                         bSuspectedPathBlock = false
-
-                                        local iOurDistToBase = M28Utilities.GetDistanceBetweenPositions(tUnitPosition, M28Map.PlayerStartPoints[aiBrain:GetArmyIndex()])
-                                        local iWallDistToBase
+                                        local tOurBase = M28Map.PlayerStartPoints[aiBrain:GetArmyIndex()]
+                                        local iOurDistToBase = M28Utilities.GetDistanceBetweenPositions(tUnitPosition, tOurBase)
                                         for iWall, oUnit in tEnemyUnits do
-                                            if M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), M28Map.PlayerStartPoints[aiBrain:GetArmyIndex()]) <= iOurDistToBase + 4 then
+                                            if bDebugMessages == true then LOG(sFunctionRef..': Considering Wall oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; Dist to our start position='..M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), tOurBase)..'; iOurDistToBase='..iOurDistToBase) end
+                                            if M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), tOurBase) >= iOurDistToBase + 4 then
                                                 bSuspectedPathBlock = true
                                                 break
                                             end
@@ -1467,6 +1473,13 @@ function GetOverchargeTarget(tLZData, aiBrain, oUnitWithOvercharge, bOnlyConside
                                         elseif bDebugMessages == true then LOG(sFunctionRef..': Walls are all closer to our base than we are so probably not blocking us')
                                         end
                                     elseif bDebugMessages == true then LOG(sFunctionRef..': Dont think the walls are in a line so wont try and OC')
+                                    end
+                                end
+                            else
+                                if bDebugMessages == true then
+                                    LOG(sFunctionRef..': Cycling through tAllEnemies in our range, mass cost='..M28UnitInfo.GetMassCostOfUnits(tAllEnemies))
+                                    for iUnit, oUnit in tAllEnemies do
+                                        LOG('oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; combat range='..(oUnit[M28UnitInfo.refiCombatRange] or 'nil')..'; Dist to ACU='..M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oUnitWithOvercharge:GetPosition()))
                                     end
                                 end
                             end
