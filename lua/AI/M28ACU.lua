@@ -4606,7 +4606,36 @@ function AttackNearestEnemyWithACU(iPlateau, iLandZone, tLZData, tLZTeamData, oA
                     else
                         --If near to enemy ACU that we outrange then stay within visual range of it
                         if oUnitToMoveTo then
-                            M28Orders.IssueTrackedMove(oACU, oUnitToMoveTo:GetPosition(), 0, false, 'ACUMacu', false)
+                            --Non-UEF ACUs with gun will fire slower if refresh every cycle
+                            local iDistanceToReissue = 0
+                            if oACU[refiUpgradeCount] > 0 and not(EntityCategoryContains(categories.UEF, oACU.UnitId)) then
+                                if M28Utilities.IsTableEmpty(oACU[M28Orders.reftiLastOrders][1][M28Orders.subreftOrderPosition]) == false then
+                                    local iAngleToUnit = M28Utilities.GetAngleFromAToB(oACU:GetPosition(), oUnitToMoveTo:GetPosition())
+                                    local iAngleToCurMoveOrder = M28Utilities.GetAngleFromAToB(oACU:GetPosition(),oACU[M28Orders.reftiLastOrders][1][M28Orders.subreftOrderPosition])
+                                    if bDebugMessages == true then LOG(sFunctionRef..': iAngleToUnit='..iAngleToUnit..'; iAngleToCurMoveOrder='..iAngleToCurMoveOrder) end
+                                    if M28Utilities.GetAngleDifference(iAngleToUnit, iAngleToCurMoveOrder) <= 4 then
+                                        iDistanceToReissue = 10
+                                    end
+                                end
+                                --If we have nearby scout then can accord to let ACU stay back
+                                if iDistanceToReissue < 5 then
+                                    if bDebugMessages == true then LOG(sFunctionRef..': Dist to oUnitToMoveTo='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(),  oUnitToMoveTo:GetPosition())..'; ACU intel vision='..oACU:GetBlueprint().Intel.VisionRadius) end
+                                    if iDistanceToReissue < 5 and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(),  oUnitToMoveTo:GetPosition()) < (oACU:GetBlueprint().Intel.VisionRadius or 20) - 5 then
+                                        iDistanceToReissue = 5
+                                    elseif (not(oUnitToMoveTo.HasEnhancement) or not(EntityCategoryContains(categories.CYBRAN, oUnitToMoveTo.UnitId)) or oUnitToMoveTo[refiUpgradeCount] < 2 or (not(oUnitToMoveTo:HasEnhancement('StealthGenerator')) and not(oUnitToMoveTo:HasEnhancement('FAF_SelfRepairSystem')) and not(oUnitToMoveTo:HasEnhancement('CloakingGenerator')))) then
+                                        if bDebugMessages == true and M28UnitInfo.IsUnitValid(oACU[M28Land.refoAssignedLandScout]) then LOG(sFunctionRef..': ACU has valid assigned land scout, distance to ACU='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), oACU[M28Land.refoAssignedLandScout]:GetPosition())) end
+                                        if tLZTeamData[M28Map.refiRadarCoverage] >= 100
+                                                or (M28UnitInfo.IsUnitValid(oACU[M28Land.refoAssignedLandScout]) and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), oACU[M28Land.refoAssignedLandScout]:GetPosition()) <= 15) then
+                                            iDistanceToReissue = 5
+                                        end
+                                    end
+                                    if iDistanceToReissue < 3 and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(),  oUnitToMoveTo:GetPosition()) < (oACU:GetBlueprint().Intel.VisionRadius or 20) - 2 then
+                                        iDistanceToReissue = 3
+                                    end
+                                end
+                            end
+                            if bDebugMessages == true then LOG(sFunctionRef..': iDistanceToReissue='..iDistanceToReissue) end
+                            M28Orders.IssueTrackedMove(oACU, oUnitToMoveTo:GetPosition(), iDistanceToReissue, false, 'ACUMacu', false)
                             oACU[refbOnlyOverchargeHighValueTargets] = true
                             oEnemyToTarget = oUnitToMoveTo --need to set this or else we will think we didnt get an order
                             if bDebugMessages == true then LOG(sFunctionRef..': will move closer to enemy ACU that we outrange, oUnitToMoveTo='..oUnitToMoveTo.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnitToMoveTo)..' owned by '..oUnitToMoveTo:GetAIBrain().Nickname..'; refbOnlyOverchargeHighValueTargets='..tostring(oACU[refbOnlyOverchargeHighValueTargets])..'; Position of enemy='..repru(oUnitToMoveTo:GetPosition())) end
