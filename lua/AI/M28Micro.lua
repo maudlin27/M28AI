@@ -3039,6 +3039,7 @@ function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFr
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'SuicideExperimentalIntoEnemyACU'
     M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+
     if bDebugMessages == true then LOG(sFunctionRef..': Start of code, oUnit='..(oUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oUnit) or 'nil')..'; Is unit valid='..tostring(M28UnitInfo.IsUnitValid(oUnit))..'; Time='..GetGameTimeSeconds()) end
     if M28UnitInfo.IsUnitValid(oUnit) and M28UnitInfo.IsUnitValid(oClosestACUNearUnit) and not(oUnit[M28UnitInfo.refbSpecialMicroActive]) then
         EnableUnitMicroUntilManuallyTurnOff(oUnit, false)
@@ -3057,7 +3058,9 @@ function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFr
             iCurDist = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oClosestACUNearUnit:GetPosition())
             iDistUntilInRangeOfACU = iCurDist - (oUnit[M28UnitInfo.refiDFRange] or 0)
             if bDebugMessages == true then LOG(sFunctionRef..': oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..' owned by '..oUnit:GetAIBrain().Nickname..'; iCurDist='..iCurDist..'; bLastOrderWasManualAttack='..tostring(bLastOrderWasManualAttack)..'; Will do attack move intead of manual attack this time='..tostring(iCurDist >= 8 or (iCurDist >= 5 and not(bLastOrderWasManualAttack)))..'; iDistUntilInRangeOfACU='..iDistUntilInRangeOfACU..'; Time='..GetGameTimeSeconds()) end
-            if iCurDist >= 8 or (iCurDist >= 5 and not(bLastOrderWasManualAttack)) then
+            if oClosestACUNearUnit:HasEnhancement('CloakingGenerator') and bLastOrderWasManualAttack and oUnit[M28Orders.reftiLastOrders][M28Orders.subrefoOrderUnitTarget] == oClosestACUNearUnit then
+                M28Orders.IssueTrackedAttack(oUnit, oClosestACUNearUnit, false, 'ExpKACUcA', true)
+            elseif iCurDist >= 8 or (iCurDist >= 5 and not(bLastOrderWasManualAttack)) then
                 --Check we dont have enemy experimental in our range that we should try and kill instead
                 if iCurDist > iOrigDistFromEnemyACU and iCurDist > iOrigDistFromEnemyACU + 5 and iDistUntilInRangeOfACU >= 10 then --e.g. we switched to attack enemy exp and now the ACU is too far away to try and run down
                     if bDebugMessages == true then LOG(sFunctionRef..': ACU too far away from us now so will abort') end
@@ -3091,17 +3094,27 @@ function SuicideExperimentalIntoEnemyACU(oUnit, oClosestACUNearUnit, iOrigDistFr
                 if oEnemyExpToAttackInstead then
                     M28Orders.IssueTrackedAttack(oUnit, oEnemyExpToAttackInstead, false, 'ExpKACUEA', true)
                 else
-                    M28Orders.IssueTrackedMove(oUnit, oClosestACUNearUnit:GetPosition(), 0.5, false, 'ExpKACUM', true)
+                    if oClosestACUNearUnit:HasEnhancement('CloakingGenerator') then
+                        local tPredictivePosition = (M28Utilities.MoveInDirection(oClosestACUNearUnit:GetPosition(), M28UnitInfo.GetUnitFacingAngle(oClosestACUNearUnit), math.min(1, M28UnitInfo.GetUnitSpeed(oClosestACUNearUnit)), true, false, false) or oClosestACUNearUnit:GetPosition())
+                        M28Orders.IssueTrackedGroundAttack(oUnit, tPredictivePosition, 0.5, false, 'ExpKACUC1', true, oClosestACUNearUnit)
+                    else
+                        M28Orders.IssueTrackedMove(oUnit, oClosestACUNearUnit:GetPosition(), 0.5, false, 'ExpKACUM', true)
+                    end
                     bLastOrderWasManualAttack = false
                 end
             else
                 --Manual attack
-                bLastOrderWasManualAttack = true
-                M28Orders.IssueTrackedAttack(oUnit, oClosestACUNearUnit, false, 'ExpKACUA', true)
+                if oClosestACUNearUnit:HasEnhancement('CloakingGenerator') and not(M28UnitInfo.CanSeeUnit(oUnit:GetAIBrain(), oClosestACUNearUnit)) then
+                    local tPredictivePosition = (M28Utilities.MoveInDirection(oClosestACUNearUnit:GetPosition(), M28UnitInfo.GetUnitFacingAngle(oClosestACUNearUnit), math.min(1, M28UnitInfo.GetUnitSpeed(oClosestACUNearUnit)), true, false, false) or oClosestACUNearUnit:GetPosition())
+                    M28Orders.IssueTrackedGroundAttack(oUnit, tPredictivePosition, 0.5, false, 'ExpKACUC2', true, oClosestACUNearUnit)
+                else
+                    bLastOrderWasManualAttack = true
+                    M28Orders.IssueTrackedAttack(oUnit, oClosestACUNearUnit, false, 'ExpKACUA', true)
+                end
             end
             M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
         end
         if M28UnitInfo.IsUnitValid(oUnit) then
             oUnit[M28UnitInfo.refbSpecialMicroActive] = false
