@@ -4644,7 +4644,7 @@ function GetBlueprintToBuildForLandFactory(aiBrain, oFactory)
         --Want factories to have a lifetime build count of indirect fire units
         iCurrentConditionToTry = iCurrentConditionToTry + 1
         if not(bHaveLowMass) and (oFactory[refiTotalBuildCount] <= 5 or aiBrain:GetEconomyStoredRatio('MASS') >= 0.2 or aiBrain:GetEconomyStored('MASS') >= 400 or iFactoryTechLevel >= 2 or not(tLZData[M28Map.subrefLZIslandRef] == NavUtils.GetLabel(M28Map.refPathingTypeLand, tLZTeamData[M28Map.reftClosestFriendlyBase]))) and ((bCanPathToEnemyWithLand and M28Conditions.GetFactoryLifetimeCount(oFactory, M28UnitInfo.refCategoryIndirect, false) < 5) or (not(bCanPathToEnemyWithLand) and M28Conditions.GetFactoryLifetimeCount(oFactory, M28UnitInfo.refCategoryIndirect, false) < 1)) then
-            if not(bSaveMassForT3OrEnemyTurtling) or aiBrain:GetEconomyStoredRatio('MASS') >= 0.1 or M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryIndirect * M28Utilities.ConvertTechLevelToCategory(iFactoryTechLevel)) < 2 then
+            if not(bSaveMassForT3OrEnemyTurtling) or aiBrain:GetEconomyStoredRatio('MASS') >= 0.1 or M28Conditions.GetTeamLifetimeBuildCount(iTeam, M28UnitInfo.refCategoryIndirect * M28UnitInfo.ConvertTechLevelToCategory(iFactoryTechLevel)) < 2 then
                 if bDebugMessages == true then LOG(sFunctionRef..': Factory lifetime indirect build count is low so will get indirect') end
                 if ConsiderBuildingCategory(M28UnitInfo.refCategoryIndirect) then return sBPIDToBuild end
             end
