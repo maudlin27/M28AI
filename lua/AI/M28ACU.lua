@@ -3089,14 +3089,15 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                             --Be more aggressive if enemy ACUs that we outrange (to the point of being dangerous) if not in assassination
                                             if not(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) and iHealthPercent >= 0.9 then iEnemyNearbyThreat = iEnemyNearbyThreat - M28UnitInfo.GetCombatThreatRating(tOutrangedACUs, true, false) * 0.4 end
                                         end
-
-                                        if bDebugMessages == true then LOG(sFunctionRef..': iEnemyNearbyThreat='..iEnemyNearbyThreat..'; iACUThreat='..iACUThreat..'; iEnemyMobileNearbyDFThreat='..iEnemyMobileNearbyDFThreat..'; bAgainstEnemyACUAndMightWin='..tostring(bAgainstEnemyACUAndMightWin or false)..'; iPercentageToFriendlyBase='..iPercentageToFriendlyBase..'; bAdjacentToCoreLZ='..tostring(bAdjacentToCoreLZ)..'; iAllyNearbyThreat='..iAllyNearbyThreat..'; iMaxLRThreat='..iMaxLRThreat..'; ACU cur health+shield='..M28UnitInfo.GetUnitCurHealthAndShield(oACU)..'; ACU cur health+shield%='..M28UnitInfo.GetUnitHealthAndShieldPercent(oACU)..'; GetHighestOtherTeamT2AndT3MexCount='..M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam)..'; our refiMexCountByTech: T3='..(M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0)..'; T2='..(M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)..'; Row1 Cond='..tostring(iEnemyNearbyThreat > math.min(math.max(iACUThreat * 2, iACUThreat * 0.75 + iAllyNearbyThreat), 4000 + 2000 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount]) and (iEnemyNearbyThreat > math.max(iACUThreat * 3, iACUThreat + iAllyNearbyThreat) or ((not(bAgainstEnemyACUAndMightWin) and iPercentageToFriendlyBase >= 0.35 and not(bAdjacentToCoreLZ) and not(oACU[refbUseACUAggressively])))))..'; Row2 Cond='..tostring((iACUThreat < iEnemyMobileNearbyDFThreat * 1.1 or iACUThreat * 3 < iEnemyNearbyThreat))..'; Row 3 Cond='..tostring((iACUThreat < 1500 or oACU[refiUpgradeCount] <= 2 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.9 or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28UnitInfo.GetUnitCurHealthAndShield(oACU) <= 18000 or GetGameTimeSeconds() >= 1500 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.75 or (tLZTeamData[M28Map.refiModDistancePercent] >= 0.3 + 0.1 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount])))..'; Row4 Cond='..tostring((iACUThreat < 1700 or oACU[refiUpgradeCount] < 3 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.95 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.55 or M28Map.iMapSize >=700 or M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam) * 1.3 + 1 < (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0) + (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)))) end
+                                        --Have toned down some of the large threat logic for retreating (v333) since often can have threats in adjacent zones that are so far away the ACU could still press forwards
+                                        if bDebugMessages == true then LOG(sFunctionRef..': iEnemyNearbyThreat='..iEnemyNearbyThreat..'; iACUThreat='..iACUThreat..'; iEnemyMobileNearbyDFThreat='..iEnemyMobileNearbyDFThreat..'; bAgainstEnemyACUAndMightWin='..tostring(bAgainstEnemyACUAndMightWin or false)..'; iPercentageToFriendlyBase='..iPercentageToFriendlyBase..'; bAdjacentToCoreLZ='..tostring(bAdjacentToCoreLZ)..'; iAllyNearbyThreat='..iAllyNearbyThreat..'; iMaxLRThreat='..iMaxLRThreat..'; ACU cur health+shield='..M28UnitInfo.GetUnitCurHealthAndShield(oACU)..'; ACU cur health+shield%='..M28UnitInfo.GetUnitHealthAndShieldPercent(oACU)..'; GetHighestOtherTeamT2AndT3MexCount='..M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam)..'; our refiMexCountByTech: T3='..(M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0)..'; T2='..(M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)..'; Row1 Cond='..tostring(iEnemyNearbyThreat > math.min(math.max(iACUThreat * 2, iACUThreat * 0.75 + iAllyNearbyThreat), 4000 + 2000 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount]) and (iEnemyNearbyThreat > math.max(iACUThreat * 3, iACUThreat + iAllyNearbyThreat) or ((not(bAgainstEnemyACUAndMightWin) and iPercentageToFriendlyBase >= 0.35 and not(bAdjacentToCoreLZ) and not(oACU[refbUseACUAggressively])))))..'; Row2 Cond='..tostring((iACUThreat < iEnemyMobileNearbyDFThreat * 1.1 or iACUThreat * 3 < iEnemyNearbyThreat))..'; Row 3 Cond='..tostring((iACUThreat < 1500 or oACU[refiUpgradeCount] <= 2 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.9 or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28UnitInfo.GetUnitCurHealthAndShield(oACU) <= 18000 or GetGameTimeSeconds() >= 1500 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.75 or (tLZTeamData[M28Map.refiModDistancePercent] >= 0.3 + 0.1 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount])))..'; Row4 Cond='..tostring((oACU[refiUpgradeCount] < 2 or ((iACUThreat < 1700 or oACU[refiUpgradeCount] < 3) and (M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs])) or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.95 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.55 or (M28Map.iMapSize >=700 and (M28Map.iMapSize > 1024 or M28Team.iPlayersAtGameStart < 8)) or M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam) * 1.3 + 1 < (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0) + (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)))..'; Row5 cond='..tostring((not(bAgainstEnemyACUAndMightWin) or oACU[refiUpgradeCount] == 0 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.9))) end
                                         --Run if enemy has a really large threat (regardless of if we think we can beat it) subject to some exceptions
                                         if iEnemyNearbyThreat > math.min(math.max(iACUThreat * 2, iACUThreat * 0.75 + iAllyNearbyThreat), 4000 + 2000 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount]) and (iEnemyNearbyThreat > math.max(iACUThreat * 3, iACUThreat + iAllyNearbyThreat) or ((not(bAgainstEnemyACUAndMightWin) and iPercentageToFriendlyBase >= 0.35 and not(bAdjacentToCoreLZ) and not(oACU[refbUseACUAggressively])))) --row1 cond
                                                 and (iACUThreat < iEnemyMobileNearbyDFThreat * 1.1 or iACUThreat * 3 < iEnemyNearbyThreat) --row2 cond
                                                 --In teamgames want ACU with shield to be more aggressive
                                                 and (iACUThreat < 1500 or oACU[refiUpgradeCount] <= 2 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.9 or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28UnitInfo.GetUnitCurHealthAndShield(oACU) <= 18000 or GetGameTimeSeconds() >= 1500 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.75 or (tLZTeamData[M28Map.refiModDistancePercent] >= 0.3 + 0.1 * M28Team.tTeamData[iTeam][M28Team.subrefiActiveM28BrainCount])) --row3 cond
-                                                and (iACUThreat < 1700 or oACU[refiUpgradeCount] < 3 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.95 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.55 or M28Map.iMapSize >=700 or M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam) * 1.3 + 1 < (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0) + (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)) --row4 cond
+                                                and (oACU[refiUpgradeCount] < 2 or ((iACUThreat < 1700 or oACU[refiUpgradeCount] < 3) and (M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or M28Team.tTeamData[iTeam][M28Team.refbDangerousForACUs])) or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.95 or tLZTeamData[M28Map.refiModDistancePercent] >= 0.55 or (M28Map.iMapSize >=700 and (M28Map.iMapSize > 1024 or M28Team.iPlayersAtGameStart < 8)) or M28Conditions.GetHighestOtherTeamT2AndT3MexCount(iTeam) * 1.3 + 1 < (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][3] or 0) + (M28Team.tTeamData[iTeam][M28Team.refiMexCountByTech][2] or 0)) --row4 cond
+                                                and (not(bAgainstEnemyACUAndMightWin) or oACU[refiUpgradeCount] == 0 or M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.8 or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar])
                                         then
                                             if bDebugMessages == true then LOG(sFunctionRef..': Enemy has too large a threat so will run') end
                                             bWantToRun = true
@@ -3256,6 +3257,7 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                             if M28Utilities.IsTableEmpty(tLZTeamData[M28Map.subrefLZThreatEnemyStructureDFByRange]) == false then
                                                                 for iRange, iThreat in tLZTeamData[M28Map.subrefLZThreatEnemyStructureDFByRange] do
                                                                     if iRange > oACU[M28UnitInfo.refiDFRange] then
+                                                                        --WOuld we get near this if trying to attack the nearest enemy to us?
                                                                         iNearbyEnemyLRDFThreat = iNearbyEnemyLRDFThreat + iThreat
                                                                     end
                                                                 end
@@ -3295,6 +3297,7 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                         if bDebugMessages == true then LOG(sFunctionRef..': iNearbyEnemyLRDFThreat='..iNearbyEnemyLRDFThreat..'; bWantToRun='..tostring(bWantToRun or false)..'; iACUThreat='..iACUThreat) end
                                                         if iNearbyEnemyLRDFThreat >= 3000 and (iACUThreat <= 5000 or iNearbyEnemyLRDFThreat >= iACUThreat or M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) then
                                                             bWantToRun = true
+                                                            if bDebugMessages == true then LOG(sFunctionRef..': Significant LR DF threat so will run') end
                                                         elseif iNearbyEnemyLRDFThreat >= 1750 and iNearbyEnemyLRDFThreat >= iACUThreat * 0.7 then
                                                             --Do more precise check of whether we are in range of the enemy based on nearest enemies in this zone and adjacent zones
                                                             local toLRUnits = {}
@@ -3320,6 +3323,7 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                             if bDebugMessages == true then LOG(sFunctionRef..': Size of toLRUnits='..table.getn(toLRUnits)..'; Are we close to these='..tostring(M28Conditions.CloseToEnemyUnit(oACU:GetPosition(), toLRUnits, 5, iTeam, true, nil, nil, nil, nil, false))) end
                                                             if M28Conditions.CloseToEnemyUnit(oACU:GetPosition(), toLRUnits, 5, iTeam, true, nil, nil, nil, nil, false) then
                                                                 bWantToRun = true
+                                                                if bDebugMessages == true then LOG(sFunctionRef..': Close to LR unit so will run') end
                                                             end
                                                         end
                                                         if oACU[refiUpgradeCount] == 0 and not(bWantToRun) and iNearbyEnemyLRDFThreat >= 200 and iHealthPercent <= 0.95 then
@@ -3327,7 +3331,7 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                             if bDebugMessages == true then LOG(sFunctionRef..': lack upgrades so running from pd') end
                                                         end
                                                     end
-                                                    if bDebugMessages == true then LOG(sFunctionRef..': Deciding if want to run after checking if enemy has PD or significnat ACUs, bEnemyHasPDOrSignificantACUs='..tostring(bEnemyHasPDOrSignificantACUs)..'; iEnemyNearbyThreat='..iEnemyNearbyThreat..'; iAggressiveFactor='..iAggressiveFactor..'; iACUFactor='..iACUFactor..'; iACUThreat='..iACUThreat..'; iAllyNearbyThreat='..iAllyNearbyThreat) end
+                                                    if bDebugMessages == true then LOG(sFunctionRef..': Deciding if want to run after checking if enemy has PD or significnat ACUs, bEnemyHasPDOrSignificantACUs='..tostring(bEnemyHasPDOrSignificantACUs)..'; iEnemyNearbyThreat='..iEnemyNearbyThreat..'; iAggressiveFactor='..iAggressiveFactor..'; iACUFactor='..iACUFactor..'; iACUThreat='..iACUThreat..'; iAllyNearbyThreat='..iAllyNearbyThreat..'; bWantToRun='..tostring(bWantToRun)) end
                                                     local iOptionalNearlyInRangeAlliedDFThreat
                                                     if bEnemyHasPDOrSignificantACUs and iAllyNearbyThreat > 0 and tLZTeamData[M28Map.refiModDistancePercent] >= 0.25 and M28UnitInfo.GetUnitHealthAndShieldPercent(oACU) <= 0.95 then
                                                         --Be more cautious if enemy has ACUs or tanks - just because we have units nearby they may not be able to help, or may be other friendly ACUs who are retreating
@@ -3378,7 +3382,10 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                                 bEnemyHasPDOrSignificantACUs = true
                                                             end
                                                         end
-                                                        if bEnemyHasPDOrSignificantACUs then bWantToRun = true end
+                                                        if bEnemyHasPDOrSignificantACUs then
+                                                            if bDebugMessages == true then LOG(sFunctionRef..': Want to run due to enemy having significant PD or ACUs; will check if we think we can get within range of the nearest enemy unit without coming into range of these though, and if so then ignore the run flag, if we have decent overall therat values') end
+                                                            bWantToRun = true
+                                                        end
                                                     end
                                                     if bDebugMessages == true then LOG(sFunctionRef..': Finished checking if want to run due to PD or multiple enemy ACUs, bWantToRun='..tostring(bWantToRun)..'; iAggressiveFactor='..iAggressiveFactor) end
                                                     if not(bWantToRun) then
@@ -3401,66 +3408,73 @@ function DoesACUWantToRun(iPlateau, iLandZone, tLZData, tLZTeamData, oACU)
                                                 end
                                             end
 
-                                                --Exception if we want to run but enemy has units nearby significantly less threat than us that we can attack without getting into range of main enemy threat
-                                                if bDebugMessages == true then LOG(sFunctionRef..': Considering exception to wanting to run if gun ACU with high health, iACUThreat='..iACUThreat..'; iHealthPercent='..iHealthPercent..'; refbUseACUAggressively='..tostring(oACU[refbUseACUAggressively] or false)..'; refbAssassinationOrSimilar='..tostring(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or false)..'; dist to friendly base='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZTeamData[M28Map.reftClosestFriendlyBase])..'; subrefiTeamGrossMass='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass]..'; GetEnemyTeamActualMassIncome='..M28Conditions.GetEnemyTeamActualMassIncome(iTeam)) end
-                                                if bWantToRun and iHealthPercent >= 0.98 and iACUThreat >= 1300 and oACU[refiUpgradeCount] >= 1 and (oACU[refbUseACUAggressively] or not(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) or (oACU[refiUpgradeCount] >= 3 and iACUThreat >= 1600 and not(M28Team.tTeamData[aiBrain.M28Team][M28Team.refbDangerousForACUs]) and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZTeamData[M28Map.reftClosestFriendlyBase]) <= 180 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] < 1.1 * aiBrain[M28Economy.refiBrainResourceMultiplier] * M28Conditions.GetEnemyTeamActualMassIncome(iTeam))) then
+                                            --Exception if we want to run but enemy has units nearby significantly less threat than us that we can attack without getting into range of main enemy threat
+                                            if bDebugMessages == true then LOG(sFunctionRef..': Considering exception to wanting to run if gun ACU with high health, iACUThreat='..iACUThreat..'; iHealthPercent='..iHealthPercent..'; refbUseACUAggressively='..tostring(oACU[refbUseACUAggressively] or false)..'; refbAssassinationOrSimilar='..tostring(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar] or false)..'; dist to friendly base='..M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZTeamData[M28Map.reftClosestFriendlyBase])..'; subrefiTeamGrossMass='..M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass]..'; GetEnemyTeamActualMassIncome='..M28Conditions.GetEnemyTeamActualMassIncome(iTeam)) end
+                                            if bWantToRun and iHealthPercent >= 0.98 and iACUThreat >= 1300 and oACU[refiUpgradeCount] >= 1 and (oACU[refbUseACUAggressively] or not(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) or (oACU[refiUpgradeCount] >= 3 and iACUThreat >= 1600 and not(M28Team.tTeamData[aiBrain.M28Team][M28Team.refbDangerousForACUs]) and M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZTeamData[M28Map.reftClosestFriendlyBase]) <= 180 and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] < 1.1 * aiBrain[M28Economy.refiBrainResourceMultiplier] * M28Conditions.GetEnemyTeamActualMassIncome(iTeam))) then
                                                 --Get closest enemy
                                                 local oClosestEnemy
                                                 local iClosestEnemy = 10000
                                                 function GetClosestUnitInZone(tCurLZTeamData)
-                                                if M28Utilities.IsTableEmpty(tCurLZTeamData[M28Map.subrefTEnemyUnits]) == false then
-                                                local oCurZoneClosestEnemy, iCurZoneClosestEnemy = M28Utilities.GetNearestUnit(tCurLZTeamData[M28Map.subrefTEnemyUnits], oACU:GetPosition(), false, nil, true)
-                                                if iCurZoneClosestEnemy < iClosestEnemy then
-                                                iClosestEnemy = iCurZoneClosestEnemy
-                                                oClosestEnemy = oCurZoneClosestEnemy
-                                                end
-                                                end
+                                                    if M28Utilities.IsTableEmpty(tCurLZTeamData[M28Map.subrefTEnemyUnits]) == false then
+                                                        local oCurZoneClosestEnemy, iCurZoneClosestEnemy = M28Utilities.GetNearestUnit(tCurLZTeamData[M28Map.subrefTEnemyUnits], oACU:GetPosition(), false, nil, true)
+                                                        if iCurZoneClosestEnemy < iClosestEnemy then
+                                                            iClosestEnemy = iCurZoneClosestEnemy
+                                                            oClosestEnemy = oCurZoneClosestEnemy
+                                                        end
+                                                    end
                                                 end
                                                 GetClosestUnitInZone(tLZTeamData)
                                                 if M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZAdjacentLandZones]) == false then
-                                                for _, iAdjLZ in tLZData[M28Map.subrefLZAdjacentLandZones] do
-                                                GetClosestUnitInZone(M28Map.tAllPlateaus[iPlateau][M28Map.subrefPlateauLandZones][iAdjLZ][M28Map.subrefLZTeamData][iTeam])
-                                                end
+                                                    for _, iAdjLZ in tLZData[M28Map.subrefLZAdjacentLandZones] do
+                                                        GetClosestUnitInZone(M28Map.tAllPlateaus[iPlateau][M28Map.subrefPlateauLandZones][iAdjLZ][M28Map.subrefLZTeamData][iTeam])
+                                                    end
                                                 end
                                                 if bDebugMessages == true then LOG(sFunctionRef..': iClosestEnemy='..iClosestEnemy..'; oClosestEnemy='..(oClosestEnemy.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oClosestEnemy) or 'nil')) end
                                                 if iClosestEnemy <= 110 and oClosestEnemy and (iClosestEnemy <= 75 or (M28Utilities.GetDistanceBetweenPositions(oACU:GetPosition(), tLZTeamData[M28Map.reftClosestFriendlyBase]) <= 200 - iClosestEnemy and M28Team.tTeamData[iTeam][M28Team.subrefiTeamGrossMass] < 1.1 * aiBrain[M28Economy.refiBrainResourceMultiplier] * M28Conditions.GetEnemyTeamActualMassIncome(iTeam))) then --We are close enough that we could consider attacking nearest enemies, or are close enough to our base that we can risk going a bit further away
-                                                --ACU moves at 1.7 speed vs mantis at 3.7, so assume a 2 speed differential as a rough approximation and reduce by ACU range
-                                                local iMobileDistThreshold = math.max(5, iClosestEnemy * 2 - oACU[M28UnitInfo.refiDFRange])
-                                                local iStructureDistThreshold = 15 - oACU[M28UnitInfo.refiDFRange]
-                                                local iEnemyThreatNearNearestEnemy = 0
-                                                local iThreatThreshold = iACUThreat * 0.7
-                                                local iCurDistLessRange
-                                                local bTooMuchEnemyThreat = false
-                                                function GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(tCurLZTeamData)
-                                                if M28Utilities.IsTableEmpty(tCurLZTeamData[M28Map.subrefTEnemyUnits]) == false then
-                                                for iUnit, oUnit in tCurLZTeamData[M28Map.subrefTEnemyUnits] do
-                                                if (oUnit[M28UnitInfo.refiDFRange] or 0) > 0 and not(oUnit.Dead) then
-                                                iCurDistLessRange = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oClosestEnemy:GetPosition()) - oUnit[M28UnitInfo.refiDFRange]
-                                                if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to include enemy oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; iCurDistLessRange='..iCurDistLessRange..'; threat of htis unit='..M28UnitInfo.GetCombatThreatRating({ oUnit }, true, false)) end
-                                                if iCurDistLessRange < iMobileDistThreshold and (iCurDistLessRange <= iStructureDistThreshold or EntityCategoryContains(categories.MOBILE, oUnit.UnitId)) then
-                                                iEnemyThreatNearNearestEnemy = iEnemyThreatNearNearestEnemy + M28UnitInfo.GetCombatThreatRating({ oUnit }, true, false)
-                                                if bDebugMessages == true then LOG(sFunctionRef..': iEnemyThreatNearNearestEnemy Threat after inclusion='..iEnemyThreatNearNearestEnemy..'; iThreatThreshold='..iThreatThreshold) end
-                                                if iEnemyThreatNearNearestEnemy > iThreatThreshold then
-                                                bTooMuchEnemyThreat = true
-                                                break
-                                                end
-                                                end
-                                                end
-                                                end
-                                                end
-                                                end
-                                                GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(tLZTeamData)
-                                                if not(bTooMuchEnemyThreat) and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZAdjacentLandZones]) == false then
-                                            for _, iAdjLZ in tLZData[M28Map.subrefLZAdjacentLandZones] do
-                                            GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(M28Map.tAllPlateaus[iPlateau][M28Map.subrefPlateauLandZones][iAdjLZ][M28Map.subrefLZTeamData][iTeam])
-                                            if bTooMuchEnemyThreat then break end
-                                            end
-                                            end
-                                            if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to no longer run due to ACU being able to attack nearest enemies before they can get support, bTooMuchEnemyThreat='..tostring(bTooMuchEnemyThreat or false)) end
-                                            if not(bTooMuchEnemyThreat) then bWantToRun = false end
+                                                    --ACU moves at 1.7 speed vs mantis at 3.7, so assume a 2 speed differential as a rough approximation and reduce by ACU range
+                                                    local iMobileDistThreshold = math.max(5, iClosestEnemy * 2 - oACU[M28UnitInfo.refiDFRange])
+                                                    local iStructureDistThreshold = 15 - oACU[M28UnitInfo.refiDFRange]
+                                                    local iEnemyThreatNearNearestEnemy = 0
+                                                    local iThreatThreshold = iACUThreat * 0.7
+                                                    local bIgnoreSlowerEnemiesNotInRange = false
+                                                    if oClosestEnemy and (oACU[M28UnitInfo.refiDFRange] or 0) >= oClosestEnemy[M28UnitInfo.refiCombatRange] then
+                                                        --If our ACU could potentially attack a unit it outranges without getting in range of PD or enemy ACUs (who should be slower) then be more likely to consider it
+                                                        bIgnoreSlowerEnemiesNotInRange = true
+                                                        if not(M28Team.tTeamData[iTeam][M28Team.refbAssassinationOrSimilar]) and iHealthPercent >= 0.9 then iThreatThreshold = math.max(iThreatThreshold * 1.1, iACUThreat * 0.9) end --Done as max as redundancy in case change threatthreshold above and forget to change here
+                                                    end
+                                                    if bDebugMessages == true then LOG(sFunctionRef..': oClosestEnemy combat range='..(oClosestEnemy[M28UnitInfo.refiCombatRange] or 'nil')..'; ACU DF Range='..(oACU[M28UnitInfo.refiDFRange] or 'nil')..'; bIgnoreSlowerEnemiesNotInRange='..tostring(bIgnoreSlowerEnemiesNotInRange or false)..'; iThreatThreshold='..iThreatThreshold) end
+                                                    local iCurDistLessRange
+                                                    local bTooMuchEnemyThreat = false
+                                                    function GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(tCurLZTeamData)
+                                                        if M28Utilities.IsTableEmpty(tCurLZTeamData[M28Map.subrefTEnemyUnits]) == false then
+                                                            for iUnit, oUnit in tCurLZTeamData[M28Map.subrefTEnemyUnits] do
+                                                                if (oUnit[M28UnitInfo.refiDFRange] or 0) > 0 and not(oUnit.Dead) then
+                                                                    iCurDistLessRange = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oClosestEnemy:GetPosition()) - oUnit[M28UnitInfo.refiDFRange]
+                                                                    if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to include enemy oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; iCurDistLessRange='..iCurDistLessRange..'; threat of htis unit='..M28UnitInfo.GetCombatThreatRating({ oUnit }, true, false)) end
+                                                                    if iCurDistLessRange < iMobileDistThreshold and (not(bIgnoreSlowerEnemiesNotInRange) or oUnit[M28UnitInfo.refiDFRange] >= oACU[M28UnitInfo.refiDFRange] or not(EntityCategoryContains(categories.COMMAND + categories.STRUCTURE, oUnit.UnitId))) and (iCurDistLessRange <= iStructureDistThreshold or (bIgnoreSlowerEnemiesNotInRange and (EntityCategoryContains(categories.MOBILE - categories.COMMAND, oUnit.UnitId) or iCurDistLessRange - 5 <= iStructureDistThreshold)) or (not(bIgnoreSlowerEnemiesNotInRange) and EntityCategoryContains(categories.MOBILE, oUnit.UnitId))) then
+                                                                        iEnemyThreatNearNearestEnemy = iEnemyThreatNearNearestEnemy + M28UnitInfo.GetCombatThreatRating({ oUnit }, true, false)
+                                                                        if bDebugMessages == true then LOG(sFunctionRef..': iEnemyThreatNearNearestEnemy Threat after inclusion='..iEnemyThreatNearNearestEnemy..'; iThreatThreshold='..iThreatThreshold) end
+                                                                        if iEnemyThreatNearNearestEnemy > iThreatThreshold then
+                                                                            bTooMuchEnemyThreat = true
+                                                                            break
+                                                                        end
+                                                                    end
+                                                                end
+                                                            end
+                                                        end
+                                                    end
+                                                    GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(tLZTeamData)
+                                                    if not(bTooMuchEnemyThreat) and M28Utilities.IsTableEmpty(tLZData[M28Map.subrefLZAdjacentLandZones]) == false then
+                                                        for _, iAdjLZ in tLZData[M28Map.subrefLZAdjacentLandZones] do
+                                                            GetThreatOfEnemiesNearClosestEnemyUnitForCurZone(M28Map.tAllPlateaus[iPlateau][M28Map.subrefPlateauLandZones][iAdjLZ][M28Map.subrefLZTeamData][iTeam])
+                                                            if bTooMuchEnemyThreat then break end
+                                                        end
+                                                    end
+                                                    if bDebugMessages == true then LOG(sFunctionRef..': Considering if want to no longer run due to ACU being able to attack nearest enemies before they can get support, bTooMuchEnemyThreat='..tostring(bTooMuchEnemyThreat or false)) end
+                                                    if not(bTooMuchEnemyThreat) then bWantToRun = false end
                                                 end
 
-                                                end
+                                            end
                                         end
                                     end
                                 end
