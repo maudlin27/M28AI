@@ -40,6 +40,7 @@ bQuietModActive = false --QUIET community edition
 --General game options to more quickly refer to
 bCPUPerformanceMode = false
 
+
 function ConsiderIfLoudActive()
     local bDebugMessages = false --simplified setup/no profiling as dont want to call profiler at this stage since hardly anything will have loaded and might cause compatibility headaches
     local sFunctionRef = 'ConsiderIfLoudActive'
@@ -546,7 +547,7 @@ function GetNearestUnit(tUnits, tCurPos, bUseActualTravelDistance, sPathingToUse
 
     local sFunctionRef = 'GetNearestUnit'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     local iMinDist = 1000000
     local iCurDist
     local iNearestUnit
@@ -570,7 +571,7 @@ function GetNearestUnit(tUnits, tCurPos, bUseActualTravelDistance, sPathingToUse
         else LOG('Nearest unit ID='..tUnits[iNearestUnit].UnitId)
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     if iNearestUnit then
         if bAlsoReturnDistance then
             return tUnits[iNearestUnit], iMinDist
@@ -891,7 +892,7 @@ function ForkedDelayedChangedVariable(oVariableOwner, sVariableName, vVariableVa
     local sFunctionRef = 'ForkedDelayedChangedVariable'
 
     WaitSeconds(iDelayInSeconds)
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if oVariableOwner then
         local bReset = true
         if sOptionalOwnerConditionRef then
@@ -907,7 +908,7 @@ function ForkedDelayedChangedVariable(oVariableOwner, sVariableName, vVariableVa
             end
         end
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function DelayChangeVariable(oVariableOwner, sVariableName, vVariableValue, iDelayInSeconds, sOptionalOwnerConditionRef, iMustBeLessThanThisTimeValue, iMustBeMoreThanThisTimeValue, vMustNotEqualThisValue, bChangeByVariableValue)

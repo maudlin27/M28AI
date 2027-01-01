@@ -36,7 +36,7 @@ function OnPlayerDefeated(aiBrain)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnPlayerDefeated'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         if bDebugMessages == true then LOG(sFunctionRef..': Player has been defeated, brain='..aiBrain.Nickname..'; Was this an M28AI='..tostring(aiBrain.M28AI or false)..'; ScenarioInfo.Options.Share='..(ScenarioInfo.Options.Share or 'nil')) end
         local iTeam = aiBrain.M28Team
@@ -99,7 +99,7 @@ function OnPlayerDefeated(aiBrain)
             ForkThread(M28Map.ReassessPositionsForPlayerDeath, aiBrain)
         end
         ForkThread(M28Chat.ConsiderEndOfGameMessage, aiBrain)
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -107,7 +107,7 @@ function OnACUKilled(oUnit)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnACUKilled'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         if bDebugMessages == true then
             local oKilledBrain = oUnit:GetAIBrain()
@@ -198,7 +198,7 @@ function OnACUKilled(oUnit)
             end
         end
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -209,7 +209,7 @@ function OnKilled(oUnitKilled, instigator, type, overkillRatio)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnKilled'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         if bDebugMessages == true then LOG(sFunctionRef..': event triggered for unit '..(oUnitKilled.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oUnitKilled) or 'nil')..' owned by brain '..oUnitKilled:GetAIBrain().Nickname..'; Have already run='..tostring(oUnitKilled[refbAlreadyRunUnitKilled] or false)) end
 
@@ -445,7 +445,7 @@ function OnKilled(oUnitKilled, instigator, type, overkillRatio)
             elseif bDebugMessages == true then LOG(sFunctionRef..': Unit killed doesnt have a brain')
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -454,9 +454,9 @@ function OnPropDestroyed(oProp)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnPropDestroyed'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -465,7 +465,7 @@ function OnYthothaDeath(oUnit)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnYthothaDeath'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         local refbYthothaDeath = 'M28EventYthothaDeath'
 
@@ -517,7 +517,7 @@ function OnYthothaDeath(oUnit)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -527,7 +527,7 @@ function OnUnitDeath(oUnit)
     if M28Utilities.bM28AIInGame and M28Map.bWaterZoneInitialCreation then --No point running on death logic for units at start of the game
         local sFunctionRef = 'OnUnitDeath'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -954,7 +954,7 @@ function OnUnitDeath(oUnit)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         end
     end
 
@@ -970,7 +970,7 @@ function OnEnhancementStarted(self, work)
     if M28Utilities.bM28AIInGame then
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'OnEnhancementStarted'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         if bDebugMessages == true then LOG(sFunctionRef..': start, self.UnitId=='..(self.UnitId or 'nil')..'; work='..reprs(work)..'; owner='..self:GetAIBrain().Nickname..' on team='..self:GetAIBrain().M28Team) end
         self[M28UnitInfo.refsLastEnhancementStarted] = work
@@ -1000,7 +1000,7 @@ function OnEnhancementComplete(oUnit, sEnhancement)
     if M28Utilities.bM28AIInGame then
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'OnEnhancementComplete'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         --Check we haven't just run this
         if bDebugMessages == true then LOG(sFunctionRef..': Start of code, Time we last completed sEnhancmeent '..sEnhancement..' for oUnit owned by player '..oUnit:GetAIBrain().Nickname..'='..GetGameTimeSeconds() - (oUnit[M28UnitInfo.reftiTimeOfLastEnhancementComplete][sEnhancement] or -100)..'; Upgrade count before update='..(oUnit[M28ACU.refiUpgradeCount] or 'nil')) end
@@ -1170,7 +1170,7 @@ function OnEnhancementComplete(oUnit, sEnhancement)
             if bDebugMessages == true then LOG(sFunctionRef..': Unit DF range after updating recorded range='..(oUnit[M28UnitInfo.refiDFRange] or 'nil')) end
         end
         --if not(oUnit.Dead) and oUnit.SetAutoOvercharge and oUnit:GetAIBrain().M28AI and (M28Orders.bDontConsiderCombinedArmy or oUnit.M28Active) then oUnit:SetAutoOvercharge(false) end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -1178,7 +1178,7 @@ function CloakedUnitIdentified(oUnit)
     if M28Utilities.bM28AIInGame then
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'CloakedUnitIdentified'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         local iUnitBrainIndex = oUnit:GetAIBrain():GetArmyIndex()
         local tbTeamsConsidered = {}
@@ -1204,7 +1204,7 @@ function CloakedUnitIdentified(oUnit)
             end
         end
         oUnit[M28UnitInfo.refbUnitIsCloaked] = true
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -1319,7 +1319,7 @@ function OnDamaged(self, instigator) --This doesnt trigger when a shield bubble 
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnDamaged'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if self.IsWreckage then
             --Will only update when props and wrecks are destroyed for performance reasons
         else
@@ -1514,7 +1514,7 @@ function OnDamaged(self, instigator) --This doesnt trigger when a shield bubble 
             end
 
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -1523,7 +1523,7 @@ function OnBombFired(oWeapon, projectile, bIgnoreProjectileCheck)
     if M28Utilities.bM28AIInGame then
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'OnBombFired'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Start of code') end
         local oUnit = oWeapon.unit
         if oUnit and oUnit.GetUnitId and (projectile or bIgnoreProjectileCheck or GetGameTimeSeconds() - (oUnit[M28UnitInfo.refiLastDodgeBombEvent] or 0) >= 2) then
@@ -1598,7 +1598,7 @@ function OnBombFired(oWeapon, projectile, bIgnoreProjectileCheck)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -1608,12 +1608,12 @@ function OnWeaponFired(oWeapon)
     if M28Utilities.bM28AIInGame then
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
         local sFunctionRef = 'OnWeaponFired'
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if not(M28Map.bWaterZoneInitialCreation) then
             while GetGameTimeSeconds() < 5 do
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                 if M28Map.bWaterZoneInitialCreation then break end
             end
         end
@@ -1793,7 +1793,7 @@ function OnWeaponFired(oWeapon)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 
     end
 end
@@ -1808,7 +1808,7 @@ end--]]
 function ProjectileFiredAtGunship(oTarget, oProjectile)
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ProjectileFiredAtGunship'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if not(oTarget[M28UnitInfo.reftoEnemyProjectiles]) then
         oTarget[M28UnitInfo.reftoEnemyProjectiles] = {}
@@ -1840,7 +1840,7 @@ function ProjectileFiredAtGunship(oTarget, oProjectile)
 
     --LOG('TEMP oProjectile targeting gunship reprs='..reprs(oProjectile)..'; reprs of damage data='..reprs(oProjectile.DamageData)..'; damageData.DamageAmount='..(oProjectile.DamageData.DamageAmount or 'nil'))
     if bDebugMessages == true then LOG(sFunctionRef..': projectile target='..(oTarget.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oTarget) or 'nil')..'; Cur projectile damage='..(oProjectile.DamageData.DamageAmount or 'nil')..'; iTotalDamage='..iTotalDamage..'; iCurHealth='..iCurHealth..'; iMaxHealth='..iMaxHealth..'; oTarget[M28UnitInfo.refbProjectilesMeanShouldRefuel]='..tostring(oTarget[M28UnitInfo.refbProjectilesMeanShouldRefuel] or false)..'; Time='..GetGameTimeSeconds()) end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function ProjectileCreated(oProjectile, inWater)
@@ -1861,13 +1861,13 @@ function ProjectileCreated(oProjectile, inWater)
                 if oTarget:GetAIBrain().M28AI and not(oTarget[M28UnitInfo.refbEasyBrain]) then
                     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
                     local sFunctionRef = 'ProjectileCreated'
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
                     --Gunships - consider retreating early
                     if EntityCategoryContains(M28UnitInfo.refCategoryGunship - categories.CANNOTUSEAIRSTAGING, oTarget.UnitId) and not(oTarget.MyShield) and not(oTarget[M28UnitInfo.refbProjectilesMeanShouldRefuel]) then
                         ProjectileFiredAtGunship(oTarget, oProjectile)
                     end
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 end
             end
         end
@@ -1969,7 +1969,7 @@ function OnMissileBuilt(self, weapon)
         if self.GetAIBrain and self:GetAIBrain().M28AI then
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
             local sFunctionRef = 'OnMissileBuilt'
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             self[M28Building.refbMissileRecentlyBuilt] = true
             M28Utilities.DelayChangeVariable(self, M28Building.refbMissileRecentlyBuilt, false, 5)
@@ -2083,7 +2083,7 @@ function OnConstructionStarted(oEngineer, oConstruction, sOrder)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnConstructionStarted'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
         if not(oConstruction.UnitId) then --LOUD compatibility redundancy (OnCreate should also do this)
             if not(M28Utilities.bFAFActive) then
@@ -2425,7 +2425,7 @@ function OnConstructionStarted(oEngineer, oConstruction, sOrder)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -2454,7 +2454,7 @@ function OnConstructed(oEngineer, oJustBuilt)
         else
             local sFunctionRef = 'OnConstructed'
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             if not(oJustBuilt.UnitId) then --LOUD compatibility redundancy (OnCreate should also do this)
                 if not(M28Utilities.bFAFActive) then
@@ -3357,7 +3357,7 @@ function OnConstructed(oEngineer, oJustBuilt)
                     M28Team.UpdateUpgradeTrackingOfUnit(oEngineer, true)
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         end
     end
 end
@@ -3366,14 +3366,14 @@ function OnReclaimStarted(oEngineer, oReclaim)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnReclaimStarted'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if oEngineer[M28Orders.refiMoveAndBuildStuckCount] then oEngineer[M28Orders.refiMoveAndBuildStuckCount] = 0 end
         if M28UnitInfo.IsUnitValid(oReclaim) and oReclaim:GetFractionComplete() == 1 and oReclaim:GetAIBrain().M28AI and not(oEngineer:GetAIBrain().M28AI) and IsAlly(oReclaim:GetAIBrain():GetArmyIndex(), oEngineer:GetAIBrain():GetArmyIndex()) then
             if M28Orders.bDontConsiderCombinedArmy or oReclaim.M28Active then
                 M28Chat.SendUnitReclaimedMessage(oEngineer, oReclaim)
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -3382,7 +3382,7 @@ function OnReclaimFinished(oEngineer, oReclaim)
         --Update the segment that the reclaim is at, or the engineer if hte reclaim doesnt have one
         local sFunctionRef = 'OnReclaimFinished'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
 
@@ -3473,7 +3473,7 @@ function OnReclaimFinished(oEngineer, oReclaim)
             end
         end
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -3623,22 +3623,22 @@ function OnCreate(oUnit, bIgnoreMapSetup)
 
             local sFunctionRef = 'OnCreate'
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             if bDebugMessages == true then LOG(sFunctionRef..': Start of code at time'..GetGameTimeSeconds()..'; oUnit[M28OnCrRn]='..tostring(oUnit['M28OnCrRn'] or false)..'; M28Map.bWaterZoneInitialCreation='..tostring(M28Map.bWaterZoneInitialCreation or false)..'; Unit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)..'; M28Map.bWaterZoneInitialCreation='..tostring(M28Map.bWaterZoneInitialCreation)..'; Unit brain='..oUnit:GetAIBrain().Nickname..'; Is civliain brain='..tostring(M28Conditions.IsCivilianBrain(oUnit:GetAIBrain()))..'; Unit fraction complete='..oUnit:GetFractionComplete()..'; Unit state='..M28UnitInfo.GetUnitState(oUnit)..'; UnitID='..(oUnit.UnitId or 'nil')..'; Parent='..(oUnit.Parent.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oUnit.Parent) or 'nil')) end
             if (not(M28Map.bMapLandSetupComplete) or not(M28Map.bWaterZoneInitialCreation)) and not(bIgnoreMapSetup) then --Start of game ACU creation happens before we have setup the map
                 while not(M28Map.bMapLandSetupComplete) or not(M28Map.bWaterZoneInitialCreation) do
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                     WaitTicks(1)
-                    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                     if GetGameTimeSeconds() >= 5 and M28Map.bMapLandSetupComplete and (GetGameTimeSeconds() >= 6 or M28Utilities.bFAFActive) then
                         M28Utilities.ErrorHandler('Water zone initial creation still not done, will stop waiting now')
                         break
                     end
                 end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
                 if M28UnitInfo.IsUnitValid(oUnit) then OnCreate(oUnit, true) end
             else
                 if not(oUnit['M28OnCrRn']) then
@@ -4116,15 +4116,16 @@ end
 function OnCreateBrain(aiBrain, planName, bIsHuman)
     local sFunctionRef = 'OnCreateBrain'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Config.M28RunProfiling then M28Profiler.bRunProfiling = true end
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if M28Utilities.bSteamActive then import('/mods/M28AI/lua/AI/Steam/SteamCompatibility.lua').OtherSteamCompatibilityInformation() end
     if bDebugMessages == true then LOG(sFunctionRef..': aiBrain has just been created at time '..GetGameTimeSeconds()..'; Brain nickname='..(aiBrain.Nickname or 'nil')..'; Has setup been run='..tostring(aiBrain['M28BrainSetupRun'] or false)..'; Brain type='..(aiBrain.BrainType or 'nil')..'; M28Team (if brain setup)='..(aiBrain.M28Team or 'nil')..'; aiBrain.Civilian='..tostring(aiBrain.Civilian or false)..'; .M28AI='..tostring(aiBrain.M28AI or false)..'; .M27AI='..tostring(aiBrain.M27AI or false)..'; M28Overseer.iTimeOfLatestBrainToCheckForM28Logic='..(M28Overseer.iTimeOfLatestBrainToCheckForM28Logic or 'nil')..'; brain current plan first 6 chars='..string.sub(aiBrain.CurrentPlan or 'nil', 1, 6)..'; Army index='..aiBrain:GetArmyIndex()..';  ScenarioInfo.ArmySetup='..reprs( ScenarioInfo.ArmySetup)..'; reprs for player2='..reprs(ScenarioInfo.ArmySetup['Player2'])..'; M28Utilities.bSteamActive='..tostring(M28Utilities.bSteamActive or false)) end
     if M28Overseer.iTimeOfLatestBrainToCheckForM28Logic >= 0 then
         while GetGameTimeSeconds() < M28Overseer.iTimeOfLatestBrainToCheckForM28Logic + 1 do
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
     end
     if bDebugMessages == true then LOG(sFunctionRef..': Finished waiting for M28Overseer.iTimeOfLatestBrainToCheckForM28Logic (if applicable), Brain='..(aiBrain.Nickname or 'nil')..'; .M28AI='..tostring(aiBrain.M28AI or false)) end
@@ -4145,26 +4146,26 @@ function OnCreateBrain(aiBrain, planName, bIsHuman)
         aiBrain['M28BrainSetupRun'] = true
         if bDebugMessages == true then LOG(sFunctionRef..': First time running OnCreateBrain for brain '..(aiBrain.Nickname or 'nil')..'; reprs='..reprs(aiBrain)..'; Brain name='..aiBrain.Name) end
         if not(M28Utilities.bM28AIInGame) then
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitTicks(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
         if M28Utilities.bM28AIInGame then
 
             while (not(M28Overseer.bBeginSessionTriggered) and GetGameTimeSeconds() < 4) do
                 if bDebugMessages == true then LOG(sFunctionRef..': bBeginSessionTriggered not true yet, GameTime='..GetGameTimeSeconds()..'; will wait 1 tick; aiBrain='..aiBrain.Nickname) end
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                 WaitTicks(1)
-                M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+                if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             end
             --Make sure we have checked if this is a scenario map (run for each AI to be safe since minimal load and ensures this happens ahead of any other M28 code)
             M28Overseer.CheckIfScenarioMap()
             if bDebugMessages == true then LOG(sFunctionRef..': M28Map.bIsCampaignMap='..tostring(M28Map.bIsCampaignMap or false)) end
 
             --Logic to run for all brains
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             M28Map.RecordBrainStartPoint(aiBrain)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             if bIsHuman then
                 LOG('Human player brain '..aiBrain.Nickname..' created; Index='..aiBrain:GetArmyIndex()..'; start position='..repru(M28Map.PlayerStartPoints[aiBrain:GetArmyIndex()]))
@@ -4203,7 +4204,7 @@ function OnCreateBrain(aiBrain, planName, bIsHuman)
     elseif aiBrain.M28AI and aiBrain.M27AI then
         aiBrain.M28AI = false
     end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function OnMissileImpactTerrain(self, target, position)
@@ -4215,7 +4216,7 @@ function OnMissileImpactTerrain(self, target, position)
         if M28UnitInfo.IsUnitValid(self) and self:GetAIBrain().M28AI then
             local sFunctionRef = 'OnMissileImpactTerrain'
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             local tLastOrder = self[M28Orders.reftiLastOrders][self[M28Orders.refiOrderCount]]
 
@@ -4253,7 +4254,7 @@ function OnMissileImpactTerrain(self, target, position)
                     end
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         end
     end
 end
@@ -4277,7 +4278,7 @@ function OnPlayableAreaChange(rect, voFlag)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnPlayableAreaChange'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Playable area change detected, rect='..repru(rect)..'; voFlag='..reprs(voFlag)..'; Time='..GetGameTimeSeconds()..'; bIsCampaignMap='..tostring(M28Map.bIsCampaignMap or false)) end
         local ScenarioUtils = import("/lua/sim/scenarioutilities.lua")
         if type(rect) == 'string' then
@@ -4298,7 +4299,7 @@ function OnPlayableAreaChange(rect, voFlag)
             --Update location of nearest friendly base (intended to help if we are applying M28AI to hostile AI)
             ForkThread(M28Map.RefreshCampaignStartPositionsAfterDelay, 5)
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4307,7 +4308,7 @@ function CaptureTriggerAdded(FunctionForOldUnit, FunctionForNewUnit, oUnit)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'CaptureTriggerAdded'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if M28Utilities.bM28AIInGame and M28Map.bIsCampaignMap then
             oUnit[M28UnitInfo.refbCampaignTriggerAdded] = true
             if not(EntityCategoryContains(categories.MOBILE, oUnit.UnitId)) then
@@ -4329,7 +4330,7 @@ function CaptureTriggerAdded(FunctionForOldUnit, FunctionForNewUnit, oUnit)
             end
             oUnit[M28UnitInfo.refbCampaignTriggerAdded] = true
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4368,14 +4369,14 @@ function ObjectiveAdded(oObjective, Type, Complete, Title, Description, ActionIm
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'ObjectiveAdded'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Start of code at time '..GetGameTimeSeconds()..'; if map setup not complete then will wait for it to be complete, M28Utilities.bM28AIInGame='..tostring(M28Utilities.bM28AIInGame or false)) end
         --Wait until map setup complete
         while not(M28Map.bMapLandSetupComplete) or not(M28Map.bWaterZoneInitialCreation) do
             if GetGameTimeSeconds() >= 10 then break end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
 
 
@@ -4585,7 +4586,7 @@ function ObjectiveAdded(oObjective, Type, Complete, Title, Description, ActionIm
 
         ForkThread(M28Overseer.UpdateMaxUnitCapForRelevantBrains)
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4595,14 +4596,14 @@ function ReclaimTargetObjectiveAdded(Type, Complete, Title, Description, Target)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'ReclaimTargetObjectiveAdded'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Start of code at time '..GetGameTimeSeconds()..'; if map setup not complete then will wait for it to be complete') end
         --Wait until map setup complete
         while not(M28Map.bMapLandSetupComplete) or not(M28Map.bWaterZoneInitialCreation) do
             if GetGameTimeSeconds() >= 10 then break end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
             WaitSeconds(1)
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         end
 
 
@@ -4642,7 +4643,7 @@ function ReclaimTargetObjectiveAdded(Type, Complete, Title, Description, Target)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4652,7 +4653,7 @@ function OnMissileIntercepted(oLauncher, target, oTMD, position, oProjectile)
         if not(oLauncher.Dead) and M28UnitInfo.IsUnitValid(oTMD) and not(oLauncher:GetAIBrain().M28Team == oTMD:GetAIBrain().M28Team) then
             local sFunctionRef = 'OnMissileIntercepted'
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
             local oLauncherBrain = oLauncher:GetAIBrain()
 
             --MML - record time that were last intercepted if dealing with non-aeo TMD (used to build more MML) for both the MML and the TMD land zones
@@ -4750,7 +4751,7 @@ function OnMissileIntercepted(oLauncher, target, oTMD, position, oProjectile)
                     end
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         end
     end
 
@@ -4761,7 +4762,7 @@ function DelayedUnpauseOfTransferredUnits(toCapturedUnits, iArmyIndex)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'DelayedUnpauseOfTransferredUnits'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
 
         local iCapturedUnitCount
@@ -4842,9 +4843,9 @@ function DelayedUnpauseOfTransferredUnits(toCapturedUnits, iArmyIndex)
             oUnit[M28UnitInfo.refbTransferredUnit] = true
         end
         ForkThread(M28Overseer.DelayedUnpauseOfUnits,toCapturedUnits, 1)
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         WaitSeconds(1) --tried 1 tick but it didnt help
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         --[[for iUnit, oUnit in toCapturedUnits do --covered via DelayedUnpauseOfUnits now
             if M28UnitInfo.IsUnitValid(oUnit) then
                 M28UnitInfo.PauseOrUnpauseEnergyUsage(oUnit, false)
@@ -4853,7 +4854,7 @@ function DelayedUnpauseOfTransferredUnits(toCapturedUnits, iArmyIndex)
         if aiBrain and iCapturedUnitCount then
             aiBrain[M28Overseer.reftoTransferredUnitMexesAndFactoriesByCount][iCapturedUnitCount] = nil
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4862,7 +4863,7 @@ function OnCaptured(toCapturedUnits, iArmyIndex, bCaptured)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnCaptured'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Start of code at time'..GetGameTimeSeconds()..', is toCapturedUnits empty='..tostring(M28Utilities.IsTableEmpty(toCapturedUnits))..'; Army='..reprs(iArmyIndex)..'; Captured='..reprs(bCaptured)) end
         if M28Utilities.bM28AIInGame then
             if bCaptured and M28Utilities.IsTableEmpty(toCapturedUnits) == false then
@@ -4937,7 +4938,7 @@ function OnCaptured(toCapturedUnits, iArmyIndex, bCaptured)
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4945,7 +4946,7 @@ function ScenarioPlatoonCreated(oPlatoon, strArmy, strGroup, formation, tblNode,
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'ScenarioPlatoonCreated'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         if bDebugMessages == true then LOG(sFunctionRef..': Scenario platoon created') end
         local tPlatoonUnits = oPlatoon:GetPlatoonUnits()
 
@@ -4957,7 +4958,7 @@ function ScenarioPlatoonCreated(oPlatoon, strArmy, strGroup, formation, tblNode,
                 end
             end
         end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -4965,7 +4966,7 @@ function OnTeleportComplete(self, teleporter, location, orientation)
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnTeleportComplete'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         self[M28UnitInfo.reftActiveTeleportLocation] = nil
         --if bDebugMessages == true then LOG('OnTeleportComplete - self='..reprs(self)..'; teleporter='..reprs(teleporter)..'; location='..reprs(location)) end
         if self:GetAIBrain().M28AI and self[M28ACU.refbACUHasTeleport] then
@@ -4995,7 +4996,7 @@ function OnTeleportComplete(self, teleporter, location, orientation)
             end
         end
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
@@ -5005,7 +5006,7 @@ function OnStartTeleport(self, teleporter, locationorbp, orientationorlocation, 
     if M28Utilities.bM28AIInGame then
         local sFunctionRef = 'OnStartTeleport'
         local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
         local location
         if M28Utilities.bLoudModActive or M28Utilities.bQuietModActive then location = orientationorlocation
         else location = locationorbp
@@ -5027,13 +5028,14 @@ function OnStartTeleport(self, teleporter, locationorbp, orientationorlocation, 
             end
         end
 
-        M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+        if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
     end
 end
 
 function OnGameStart()
     --Called vai hook of simInit
-    if import('/mods/M28AI/lua/M28Config.lua').M28RunSimpleProfiling then
+    if M28Config.M28RunProfiling then M28Profiler.bRunProfiling = true end
+    if M28Config.M28RunSimpleProfiling then
         ForkThread(M28Profiler.SimpleProfiler, 10)
     end
 
@@ -5075,7 +5077,7 @@ end
 function PingCreated(data)
     local sFunctionRef = 'PingCreated'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
     if bDebugMessages == true then LOG('Ping created, reprs='..reprs(data)..'; Is this a marker='..tostring(data.Type == 'Marker')) end
     local bEngiMarkerPing = false
@@ -5221,7 +5223,7 @@ function OnImpactTerrain(oProjectile, targetType, targetEntity, tProjectilePosit
         if EntityCategoryContains(M28UnitInfo.refCategoryFixedT2Arti, oLauncher.UnitId) then
             local sFunctionRef = 'OnImpactTerrain'
             local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
 
             --Is our shot far from our target?
             local tLastOrder = oLauncher[M28Orders.reftiLastOrders][1] --Since we add a delay on t2 arti before giving it a new order (with onweaponfired) hopefully this will be accurate
@@ -5256,7 +5258,7 @@ function OnImpactTerrain(oProjectile, targetType, targetEntity, tProjectilePosit
                     end
                 end
             end
-            M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+            if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
         end
     end
 end
@@ -5270,7 +5272,7 @@ end
 function OnPlayerChatMessageSent(data)
     local sFunctionRef = 'OnPlayerChatMessageSent'
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if bDebugMessages == true then LOG(sFunctionRef..': data='..reprs(data)) end
     if data.Sender and data.Msg and data.Msg.Chat and data.Msg.text then
         local tsToxicSearchStrings = {'stfu', 'fuck you', 'kys', 'retard', 'clanker'}
@@ -5338,5 +5340,5 @@ function OnPlayerChatMessageSent(data)
         end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end

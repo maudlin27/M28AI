@@ -8,6 +8,7 @@ local M28Utilities = import('/mods/M28AI/lua/AI/M28Utilities.lua')
 
 
 --Profiling variables
+bRunProfiling = false
 bGlobalDebugOverride = false --will turn debugmessages to true for all functions (where has been enabled)
 bFunctionCallDebugOverride = false --use to turn on logs for when functions are entered or exited
 bActiveProfiler = false --true if profiler is running
@@ -293,7 +294,7 @@ end
 function ShowFileMemoryUsage()
     local bDebugMessages = false if bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'ShowFileMemoryUsage'
-    FunctionProfiler(sFunctionRef, refProfilerStart)
+    if M28Config.M28RunProfiling then FunctionProfiler(sFunctionRef, refProfilerStart) end
 
     if not(bActiveMemoryProfiler) then
         bActiveMemoryProfiler = true
@@ -348,12 +349,12 @@ function ShowFileMemoryUsage()
                 end
                 iMemoryCycleCount = 0
             end
-            FunctionProfiler(sFunctionRef, refProfilerEnd)
+            if M28Config.M28RunProfiling then FunctionProfiler(sFunctionRef, refProfilerEnd) end
             WaitSeconds(1)
-            FunctionProfiler(sFunctionRef, refProfilerStart)
+            if M28Config.M28RunProfiling then FunctionProfiler(sFunctionRef, refProfilerStart) end
         end
     end
-    FunctionProfiler(sFunctionRef, refProfilerEnd)
+    if M28Config.M28RunProfiling then FunctionProfiler(sFunctionRef, refProfilerEnd) end
 end
 
 function SpawnSetUnitsForBrain(aiBrain)

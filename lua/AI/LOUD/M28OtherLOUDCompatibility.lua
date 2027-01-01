@@ -9,6 +9,7 @@
 --1 issue - LOUD has removed ANTINAVY category, use destroyer and submarine as basic proxy
 local M28UnitInfo = import('/mods/M28AI/lua/AI/M28UnitInfo.lua')
 local M28Profiler = import('/mods/M28AI/lua/AI/M28Profiler.lua')
+
 bUpdatedRepr = false
 bUpdatedOtherLOUDInfo = false
 bUpdatedUnitCategories = false
@@ -108,7 +109,7 @@ end
 function UpdateOtherLOUDInformation()
     local bDebugMessages = false if M28Profiler.bGlobalDebugOverride == true then   bDebugMessages = true end
     local sFunctionRef = 'UpdateOtherLOUDInformation'
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerStart) end
     if not(bUpdatedOtherLOUDInfo) then
         bUpdatedOtherLOUDInfo = true
         AddReprCommands()
@@ -162,7 +163,7 @@ function UpdateOtherLOUDInformation()
         if bDebugMessages == true then LOG(sFunctionRef..': M28CombinedArmy='..(ScenarioInfo.Options.M28CombinedArmy or 'nil')) end
     end
 
-    M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd)
+    if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
 end
 
 function UpdateUnitCategories()
