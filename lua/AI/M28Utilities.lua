@@ -300,7 +300,7 @@ function IsTableEmpty(tTable, bEmptyIfNonTableWithValue, iOptionalCycleCount)
         else
             for i1, v1 in pairs(tTable) do
                 if iOptionalCycleCount and iOptionalCycleCount >= 5 then return false --If table has this many entries then assume it isnt empty
-                elseif not(type(v1) == "table") then return false --A value that isn't a table makes this table non-empty (the same answer the call below would give, without the call)
+                elseif not(type(v1) == "table") then return false --A value that isn't a table makes this table non-empty (the same answer the call below would give, without the call) -- this line authored by draiget
                 elseif IsTableEmpty(v1, false, (iOptionalCycleCount or 0) + 1) == false then return false end
             end
             return true

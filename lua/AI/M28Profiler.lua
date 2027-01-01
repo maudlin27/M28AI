@@ -8,7 +8,7 @@ local M28Utilities = import('/mods/M28AI/lua/AI/M28Utilities.lua')
 
 
 --Profiling variables
-bRunProfiling = false
+bRunProfiling = false --flag used for calling profiling function (implementing change suggested by draiget)
 bGlobalDebugOverride = false --will turn debugmessages to true for all functions (where has been enabled)
 bFunctionCallDebugOverride = false --use to turn on logs for when functions are entered or exited
 bActiveProfiler = false --true if profiler is running
