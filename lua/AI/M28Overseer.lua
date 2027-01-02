@@ -2125,6 +2125,16 @@ function ConsiderSpecialCampaignObjectives(Type, Complete, Title, Description, A
             --UEF Mission 2 - repair research facility (it gets transfered to player when they land units) - refer to DeathTriggerAdded
             --UEF Mission 3 - get MAA and inties early on
         elseif ScenarioInfo.Arnold == 3 and ScenarioInfo.Aeon == 2 and ScenarioInfo.M1P1.Active and not(aiBrain['M28UEFM3MAALoop']) then
+            --Dont do anything to arnold's base as breaks mission when it expands
+            if ScenarioInfo.ArnoldBase then
+                for iUnit, oUnit in ScenarioInfo.ArnoldBase do
+                    bDebugMessages = true
+                    if bDebugMessages == true then LOG(sFunctionRef..': Flagging part of Arnolds base so we dont try and upgrade it, which can break the mission, oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)) end
+                    oUnit[M28UnitInfo.refbObjectiveUnit] = true
+                end
+            end
+
+
             while true do
                 local iCurMAA = aiBrain:GetCurrentUnits(M28UnitInfo.refCategoryMAA)
                 local iCurAirAA = M28Team.tTeamData[iTeam][M28Team.subrefiOurAirAAThreat] / 50

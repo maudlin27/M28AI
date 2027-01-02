@@ -330,7 +330,8 @@ function OnKilled(oUnitKilled, instigator, type, overkillRatio)
                                 local bNotGivenReclaimOrder = true
                                 if M28Utilities.IsTableEmpty(tNearbyReclaimableEnemies) == false then
                                     for iPotentialEnemy, oPotentialEnemy in tNearbyReclaimableEnemies do
-                                        if not(oPotentialEnemy == oUnitKilled) and M28UnitInfo.IsUnitValid(oPotentialEnemy) and oPotentialEnemy:GetHealth() > 0 then
+                                        if not(oPotentialEnemy == oUnitKilled) and M28UnitInfo.IsUnitValid(oPotentialEnemy) and oPotentialEnemy:GetHealth() > 0
+                                        and (not(M28Map.bIsCampaignMap) or not(oPotentialEnemy[M28UnitInfo.refbObjectiveUnit])) then
                                             if bDebugMessages == true then LOG(sFunctionRef..': Will issue new reclaim order for oKillerUnit='..(oKillerUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oKillerUnit) or 'nil')..' owend by brain'..oKillerBrain.Nickname..' to target enemy unit '..(oPotentialEnemy.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oPotentialEnemy) or 'nil')..'; Time='..GetGameTimeSeconds()..'; Enemy unit health='..oPotentialEnemy:GetHealth()..'; Enemy unit brain owner='..oPotentialEnemy:GetAIBrain().Nickname) end
 
                                             ForkThread(M28Orders.IssueTrackedReclaim, oKillerUnit, oPotentialEnemy, false, 'FollowRec', false) --WHen tried doing but not via forked thread ended up with game crashing
@@ -2273,7 +2274,7 @@ function OnConstructionStarted(oEngineer, oConstruction, sOrder)
                         end
                     end
                     if bDebugMessages == true then LOG(sFunctionRef..': bCancelBuilding='..tostring(bCancelBuilding)) end
-                    if bCancelBuilding then
+                    if bCancelBuilding and (not(M28Map.bIsCampaignMap) or not(oConstruction[M28UnitInfo.refbObjectiveUnit])) then
                         --Clear all engineeres trying to build this
                         M28Engineer.ClearEngineersBuildingUnit(oEngineer, oConstruction)
                         --Tell the engi that just constructed to reclaim

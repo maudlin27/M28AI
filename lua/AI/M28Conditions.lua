@@ -466,6 +466,7 @@ function IsEngineerAvailable(oEngineer, bDebugOnly)
                                     if M28Profiler.bRunProfiling then M28Profiler.FunctionProfiler(sFunctionRef, M28Profiler.refProfilerEnd) end
                                     return true
                                 else
+                                    --Dont add check if campaign unit here in case is one of the exceptions hwere we want to reclaim
                                     M28Orders.IssueTrackedReclaim(oEngineer, oEngineer[M28Orders.reftiLastOrders][1][M28Orders.subrefoOrderUnitTarget], false, 'RecInRng', false)
                                 end
                             end

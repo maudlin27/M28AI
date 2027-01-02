@@ -4779,6 +4779,7 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
         local bIgnoreIfEnemyUnderwater = false
         local bConsiderReclaimableEnemiesInBuildRangeOnly
         local bDontCheckForHostileCivilains = not(tLZTeamData[M28Map.refbHostileImmobileCombatCiviliansInZone])
+        local bDontCheckForObjectiveUnits = not(M28Map.bIsCampaignMap)
         for iEngineer, oEngineer in tEngineers do
             if not(oEngineer.Dead) then --redundancy for rare error
 
@@ -4925,7 +4926,8 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
                                                                     oNearestReclaimableDangerousEnemy = oUnit
                                                                     if bDebugMessages == true then LOG(sFunctionRef..': Updating nearest dangerous enemy to be '..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)) end
                                                                 end
-                                                                if iCurDistToEnemy < iNearestReclaimableEnemy then
+                                                                if iCurDistToEnemy < iNearestReclaimableEnemy
+                                                                and (bDontCheckForObjectiveUnits or not(oUnit[M28UnitInfo.refbObjectiveUnit]) or oUnit[M28UnitInfo.refbIsReclaimTarget]) then
                                                                     iNearestReclaimableEnemy = iCurDistToEnemy
                                                                     oNearestReclaimableEnemy = oUnit
                                                                 end
@@ -4965,7 +4967,8 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
                                                 if bDebugMessages == true then LOG(sFunctionRef..': Considering wall '..(oUnit.UnitId or 'nil')..(M28UnitInfo.GetUnitLifetimeCount(oUnit) or 'nil')..'; Dist to engi='..M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oEngineer:GetPosition())..'; Is enemy='..tostring(IsEnemy(iEngiIndex, oUnit:GetAIBrain():GetArmyIndex()))) end
                                                 if M28UnitInfo.IsUnitValid(oUnit) and IsEnemy(iEngiIndex, oUnit:GetAIBrain():GetArmyIndex()) then
                                                     iCurDistToEnemy = M28Utilities.GetDistanceBetweenPositions(oUnit:GetPosition(), oEngineer:GetPosition())
-                                                    if iCurDistToEnemy < (iNearestReclaimableEnemy or 10000) then
+                                                    if iCurDistToEnemy < (iNearestReclaimableEnemy or 10000)
+                                                    and (bDontCheckForObjectiveUnits or not(oUnit[M28UnitInfo.refbObjectiveUnit]) or oUnit[M28UnitInfo.refbIsReclaimTarget]) then
                                                         iNearestReclaimableEnemy = iCurDistToEnemy
                                                         oNearestReclaimableEnemy = oUnit
                                                     end
@@ -4980,14 +4983,16 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
                                             --Reclaim enemy
                                             --Switch the target to the nearest dangerous enemy if it is in our build range
                                             if iNearestReclaimableDangerousEnemy <= iEngiBuildDistance + 0.5 and oNearestReclaimableDangerousEnemy
-                                                    and (iNearestReclaimableDangerousEnemy <= iEngiBuildDistance or iNearestReclaimableDangerousEnemy <= iEngiBuildDistance + math.min(oNearestReclaimableDangerousEnemy:GetBlueprint().Physics.SkirtSizeX, oNearestReclaimableDangerousEnemy:GetBlueprint().Physics.SkirtSizeZ) * 0.5) then
+                                                    and (iNearestReclaimableDangerousEnemy <= iEngiBuildDistance or iNearestReclaimableDangerousEnemy <= iEngiBuildDistance + math.min(oNearestReclaimableDangerousEnemy:GetBlueprint().Physics.SkirtSizeX, oNearestReclaimableDangerousEnemy:GetBlueprint().Physics.SkirtSizeZ) * 0.5)
+                                                    and (bDontCheckForObjectiveUnits or not(oNearestReclaimableDangerousEnemy[M28UnitInfo.refbObjectiveUnit]) or oNearestReclaimableDangerousEnemy[M28UnitInfo.refbIsReclaimTarget]) then
 
                                                 oNearestReclaimableEnemy = oNearestReclaimableDangerousEnemy
                                                 if bDebugMessages == true then LOG(sFunctionRef..': Switching so nearest reclaimable enemy is the nearest reclaimable dangerous enemy='..oNearestReclaimableDangerousEnemy.UnitId..M28UnitInfo.GetUnitLifetimeCount(oNearestReclaimableDangerousEnemy)) end
                                                 --Niche case - nearby enemy engineer building PD or factory - want to stop the engineer before construction completes
                                             elseif iNearestReclaimableDangerousEnemy <= iEngiBuildDistance + 10 and EntityCategoryContains(M28UnitInfo.refCategoryEngineer, oNearestReclaimableDangerousEnemy.UnitId) and oNearestReclaimableDangerousEnemy:GetWorkProgress() >= 0.5 then
                                                 local oEnemyConstructingUnit = oNearestReclaimableDangerousEnemy:GetFocusUnit()
-                                                if M28UnitInfo.IsUnitValid(oEnemyConstructingUnit) and oEnemyConstructingUnit:GetFractionComplete() <= 0.9 and EntityCategoryContains(M28UnitInfo.refCategoryFactory + M28UnitInfo.refCategoryPD + M28UnitInfo.refCategoryTorpedoLauncher, oEnemyConstructingUnit.UnitId) then
+                                                if M28UnitInfo.IsUnitValid(oEnemyConstructingUnit) and oEnemyConstructingUnit:GetFractionComplete() <= 0.9 and EntityCategoryContains(M28UnitInfo.refCategoryFactory + M28UnitInfo.refCategoryPD + M28UnitInfo.refCategoryTorpedoLauncher, oEnemyConstructingUnit.UnitId)
+                                                and (bDontCheckForObjectiveUnits or not(oNearestReclaimableDangerousEnemy[M28UnitInfo.refbObjectiveUnit]) or oNearestReclaimableDangerousEnemy[M28UnitInfo.refbIsReclaimTarget]) then
                                                     if bDebugMessages == true then LOG(sFunctionRef..': Enemy engi is building a PD or factory so will try and stop it by reclaiming it') end
                                                     oNearestReclaimableEnemy = oNearestReclaimableDangerousEnemy
                                                 end
@@ -5022,7 +5027,8 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
                                                                 for iWall, oWall in tNearbyWalls do
                                                                     if not(oWall:GetAIBrain().M28Team == iTeam) then
                                                                         iCurWallDist = M28Utilities.GetDistanceBetweenPositions(oWall:GetPosition(), oEngineer:GetPosition())
-                                                                        if iCurWallDist < iNearestWall then
+                                                                        if iCurWallDist < iNearestWall
+                                                                        and (bDontCheckForObjectiveUnits or not(oWall[M28UnitInfo.refbObjectiveUnit]) or oWall[M28UnitInfo.refbIsReclaimTarget]) then
                                                                             iNearestWall = iCurWallDist
                                                                             oNearestWall = oWall
                                                                         end
@@ -5202,10 +5208,12 @@ function FilterToAvailableEngineersByTech(tEngineers, bInCoreZone, tLZData, tLZT
                             local oOtherEnemy
                             if M28Utilities.IsTableEmpty(tReclaimableEnemies) == false then
                                 for iEnemy, oEnemy in tReclaimableEnemies do
-                                    if (oEnemy[M28UnitInfo.refiCombatRange] or 0) > 0 or EntityCategoryContains(categories.RECLAIM, oEnemy.UnitId) then
-                                        oEnemyCombatOrReclaimer = oEnemy
-                                        break
-                                    elseif not(oOtherEnemy) then oOtherEnemy = oEnemy
+                                    if (bDontCheckForObjectiveUnits or not(oEnemy[M28UnitInfo.refbObjectiveUnit]) or oEnemy[M28UnitInfo.refbIsReclaimTarget]) then
+                                        if (oEnemy[M28UnitInfo.refiCombatRange] or 0) > 0 or EntityCategoryContains(categories.RECLAIM, oEnemy.UnitId) then
+                                            oEnemyCombatOrReclaimer = oEnemy
+                                            break
+                                        elseif not(oOtherEnemy) then oOtherEnemy = oEnemy
+                                        end
                                     end
                                 end
                             end
@@ -7599,7 +7607,7 @@ function GETemplateStartBuildingArtiOrGameEnder(tAvailableEngineers, tAvailableT
                     end
                 end
 
-                if oUnitToReclaim then
+                if oUnitToReclaim and (not(M28Map.bIsCampaignMap) or not(oUnitToReclaim[M28UnitInfo.refbObjectiveUnit]) or oUnitToReclaim[M28UnitInfo.refbIsReclaimTarget]) then
                     CheckAndClearEngineersConstructingTargetUnit(oUnitToReclaim, tLZTeamData, iPlateau, iLandZone)
                     for iEngineer, oEngineer in tAvailableEngineers do
                         if oEngineer[M28UnitInfo.refbPaused] then M28UnitInfo.PauseOrUnpauseEnergyUsage(oEngineer, false, nil, iTeam) end
@@ -8219,7 +8227,7 @@ function GETemplateStartBuildingShield(tAvailableEngineers, tAvailableT3Engineer
                     end
                 end
                 local iEngisGivenReclaimOrder = 0
-                if oUnitToReclaim then
+                if oUnitToReclaim and (not(M28Map.bIsCampaignMap) or not(oUnitToReclaim[M28UnitInfo.refbObjectiveUnit]) or oUnitToReclaim[M28UnitInfo.refbIsReclaimTarget]) then
 
 
                     CheckAndClearEngineersConstructingTargetUnit(oUnitToReclaim, tLZTeamData, iPlateau, iLandZone)
@@ -8505,7 +8513,7 @@ function GETemplateConsiderDefences(tAvailableEngineers, tAvailableT3EngineersBy
                                 end
                             end
 
-                            if oUnitToReclaim then
+                            if oUnitToReclaim and (not(M28Map.bIsCampaignMap) or not(oUnitToReclaim[M28UnitInfo.refbObjectiveUnit]) or oUnitToReclaim[M28UnitInfo.refbIsReclaimTarget]) then
                                 local iEngisGivenReclaimOrder = 0
                                 CheckAndClearEngineersConstructingTargetUnit(oUnitToReclaim, tLZTeamData, iPlateau, iLandZone)
                                 for iEngineer, oEngineer in tAvailableEngineers do
@@ -10964,6 +10972,7 @@ function ConsiderActionToAssign(iActionToAssign, iMinTechWanted, iTotalBuildPowe
 
                             if oNearestUnit then
                                 if bDebugMessages == true then LOG(sFunctionRef..': Will tell engineer '..tEngineersOfTechWanted[iEngiCount].UnitId..M28UnitInfo.GetUnitLifetimeCount(tEngineersOfTechWanted[iEngiCount])..' to reclaim oNearestUnit='..oNearestUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oNearestUnit)) end
+                                --Dont want to ignore reclaiming campaign objective units here, since this is where we add campaign objectives that are to reclaim a unit
                                 M28Orders.IssueTrackedReclaim(tEngineersOfTechWanted[iEngiCount], oNearestUnit, false, 'RecObs')
                                 TrackEngineerAction(tEngineersOfTechWanted[iEngiCount], iActionToAssign, false, iCurPriority, nil, nil, bMarkAsSpare)
                                 UpdateBPTracking()
@@ -17675,9 +17684,8 @@ function ConsiderMinorLandZoneEngineerAssignment(tLZTeamData, iTeam, iPlateau, i
         iHighestTechEngiAvailable = GetHighestTechEngiAvailable(toAvailableEngineersByTech)
         if iHighestTechEngiAvailable > 0 then
             local oNearestEnemyUnitToMidpoint = M28Utilities.GetNearestUnit(tLZTeamData[M28Map.subrefTEnemyUnits], tLZData[M28Map.subrefMidpoint])
-            if M28UnitInfo.IsUnitValid(oNearestEnemyUnitToMidpoint) then
+            if M28UnitInfo.IsUnitValid(oNearestEnemyUnitToMidpoint) and (not(M28Map.bIsCampaignMap) or not(oNearestEnemyUnitToMidpoint[M28UnitInfo.refbObjectiveUnit]) or oNearestEnemyUnitToMidpoint[M28UnitInfo.refbIsReclaimTarget]) then
                 HaveActionToAssign(refActionReclaimEnemyUnit, 1, 5, oNearestEnemyUnitToMidpoint)
-
             end
         end
     end
@@ -22904,7 +22912,9 @@ function TrackEngineerWithHighReclaimOrder(oEngineer, oWreck, iMassAbortThreshol
 
                 end
                 if bRunFromEnemy then
-                    if oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck] and M28Utilities.GetDistanceBetweenPositions(oEngineer:GetPosition(), oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck]:GetPosition()) <= iEngiBuildRange then
+                    if oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck] and M28Utilities.GetDistanceBetweenPositions(oEngineer:GetPosition(), oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck]:GetPosition()) <= iEngiBuildRange
+                    and (not(M28Map.bIsCampaignMap) or not(oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck][M28UnitInfo.refbObjectiveUnit]) or oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck][M28UnitInfo.refbIsReclaimTarget])
+                    then
                         M28Orders.IssueTrackedReclaim(oEngineer, oEngineer[M28UnitInfo.refoClosestEnemyFromLastCloseToEnemyUnitCheck], false, 'SpReclEn', true)
                     else
                         M28Orders.IssueTrackedMove(oEngineer, tLZOrWZTeamData[M28Map.reftClosestFriendlyBase], 5, false, 'SpReclRTB', true)
