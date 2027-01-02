@@ -2128,7 +2128,6 @@ function ConsiderSpecialCampaignObjectives(Type, Complete, Title, Description, A
             --Dont do anything to arnold's base as breaks mission when it expands
             if ScenarioInfo.ArnoldBase then
                 for iUnit, oUnit in ScenarioInfo.ArnoldBase do
-                    bDebugMessages = true
                     if bDebugMessages == true then LOG(sFunctionRef..': Flagging part of Arnolds base so we dont try and upgrade it, which can break the mission, oUnit='..oUnit.UnitId..M28UnitInfo.GetUnitLifetimeCount(oUnit)) end
                     oUnit[M28UnitInfo.refbObjectiveUnit] = true
                 end
